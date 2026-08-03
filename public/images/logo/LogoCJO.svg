@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="logo-title logo-description">
+  <title id="logo-title">Cerrajería Ovalle</title>
+  <desc id="logo-description">Logotipo con el nombre Cerrajería Ovalle, una llave dorada y texto arqueado.</desc>
+  <defs>
+    <path id="top-arc" d="M 88 166 Q 256 22 424 166" />
+    <filter id="key-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#111820" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <g fill="#1b2228" font-family="Arial, Helvetica, sans-serif" font-weight="800" text-anchor="middle">
+    <text fill="#1b2228" font-size="47" letter-spacing="8">
+      <textPath href="#top-arc" startOffset="50%">CERRAJERIA</textPath>
+    </text>
+    <text x="256" y="466" font-size="73" letter-spacing="5">OVALLE</text>
+  </g>
+
+  <g fill="none" stroke="#1b2228" stroke-linecap="round" stroke-linejoin="round" stroke-width="16" filter="url(#key-shadow)">
+    <circle cx="181" cy="274" r="56" fill="#e4ad35" />
+    <circle cx="181" cy="274" r="18" fill="none" stroke="#1b2228" stroke-width="11" />
+    <path d="M224 314 L380 158 L419 197 L388 228 L408 248 L374 282 L354 262 L322 294 L302 274 L267 309 L247 289 L224 314Z" fill="#e4ad35" />
+    <path d="M380 158 L419 197" stroke="#f6d878" stroke-width="8" />
+  </g>
+</svg>
