@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     siteName,
     url: siteUrl,
   },
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/images/logo/LogoCJO.svg" },
 };
 
 const traditionalBusinessJsonLd = {
