@@ -1,4 +1,4 @@
-export type BusinessId = "traditional" | "automotive";
+export type BusinessId = "automotive";
 
 export type Business = {
   id: BusinessId;

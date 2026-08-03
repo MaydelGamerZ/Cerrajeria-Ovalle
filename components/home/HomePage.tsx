@@ -3,7 +3,7 @@
 import { businesses } from "@/data/businesses";
 import { faqs } from "@/data/faq";
 import { historySection, historyTimeline } from "@/data/history";
-import { automotiveServices, traditionalServices } from "@/data/services";
+import { automotiveServices } from "@/data/services";
 import type { BusinessId } from "@/types/business";
 import {
   ArrowRight,
@@ -11,14 +11,12 @@ import {
   Check,
   ChevronDown,
   Clock3,
-  DoorOpen,
   KeyRound,
   LockKeyhole,
   MapPin,
   Menu,
   Phone,
   ShieldCheck,
-  Sparkles,
   Wrench,
   X,
 } from "lucide-react";
@@ -29,16 +27,7 @@ const phoneHref = (phone: string) => `tel:${phone.replaceAll(" ", "")}`;
 const businessById = (id: BusinessId) =>
   businesses.find((business) => business.id === id) ?? businesses[0];
 
-const selectorOptions = [
-  ["Casa", "traditional"],
-  ["Negocio", "traditional"],
-  ["Puerta", "traditional"],
-  ["Candado", "traditional"],
-  ["Automóvil", "automotive"],
-  ["Chip", "automotive"],
-  ["Control", "automotive"],
-  ["Presencia", "automotive"],
-] as const;
+const selectorOptions = ["Automóvil", "Chip", "Control", "Presencia"] as const;
 
 function SectionHeading({
   eyebrow,
@@ -71,41 +60,13 @@ function PhoneLinks({
 
 export default function HomePage() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeBusiness, setActiveBusiness] =
-    useState<BusinessId>("traditional");
   const [selectedNeed, setSelectedNeed] =
-    useState<(typeof selectorOptions)[number][0]>("Casa");
+    useState<(typeof selectorOptions)[number]>("Automóvil");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [phonePanel, setPhonePanel] = useState(false);
   const phoneDialogRef = useRef<HTMLDialogElement>(null);
   const phoneCloseButtonRef = useRef<HTMLButtonElement>(null);
   const phoneTriggerRef = useRef<HTMLButtonElement>(null);
-
-  const handleBusinessTabKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-  ) => {
-    const currentIndex = businesses.findIndex(
-      (business) => business.id === activeBusiness,
-    );
-    let nextIndex = currentIndex;
-
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      nextIndex = (currentIndex + 1) % businesses.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      nextIndex = (currentIndex - 1 + businesses.length) % businesses.length;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = businesses.length - 1;
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-    const nextBusiness = businesses[nextIndex];
-    setActiveBusiness(nextBusiness.id);
-    document.getElementById(`business-tab-${nextBusiness.id}`)?.focus();
-  };
 
   useEffect(() => {
     const dialog = phoneDialogRef.current;
@@ -165,20 +126,9 @@ export default function HomePage() {
     if (dialog?.open) dialog.close();
     setPhonePanel(false);
   };
-  const selectedBusiness = useMemo(
-    () =>
-      businessById(
-        selectedNeed === "Casa" ||
-          selectedNeed === "Negocio" ||
-          selectedNeed === "Puerta" ||
-          selectedNeed === "Candado"
-          ? "traditional"
-          : "automotive",
-      ),
-    [selectedNeed],
-  );
-  const serviceGroups =
-    activeBusiness === "traditional" ? traditionalServices : automotiveServices;
+  const selectedBusiness = useMemo(() => businessById("automotive"), []);
+  const automotiveBusiness = businessById("automotive");
+  const serviceGroups = automotiveServices;
 
   return (
     <main>
@@ -251,12 +201,12 @@ export default function HomePage() {
               El oficio de abrir caminos, <em>una llave a la vez.</em>
             </h1>
             <p className="hero-text">
-              Dos establecimientos. Un oficio que se ha aprendido, trabajado y
-              continuado por generaciones en Mazatlán.
+              Soluciones para llaves, controles y sistemas de acceso vehicular
+              en Mazatlán.
             </p>
             <div className="hero-actions">
               <a className="button button-primary" href="#selector">
-                Encontrar mi sede <ArrowRight size={18} />
+                Ver servicios <ArrowRight size={18} />
               </a>
               <a className="button button-ghost" href="#historia">
                 Conocer la historia
@@ -267,15 +217,15 @@ export default function HomePage() {
             <div className="hero-photo-frame">
               <Image
                 className="hero-photo"
-                src={businessById("traditional").images.storefront}
-                alt={businessById("traditional").images.storefrontAlt}
+                src={automotiveBusiness.images.storefront}
+                alt={automotiveBusiness.images.storefrontAlt}
                 fill
                 sizes="(max-width: 800px) 100vw, 390px"
                 priority
               />
               <div className="hero-photo-caption">
-                <span>Genaro Estrada 701</span>
-                <span>Centro · Mazatlán</span>
+                <span>Av. Francisco Solís 07</span>
+                <span>Francisco Villa · Mazatlán</span>
               </div>
             </div>
             <div className="hero-card-top">
@@ -285,7 +235,7 @@ export default function HomePage() {
             <div className="hero-card-key">
               <KeyRound size={190} strokeWidth={0.55} />
             </div>
-            <p>Llaves · cerraduras · vehículos</p>
+            <p>Llaves · controles · vehículos</p>
             <div className="hero-card-line" />
           </div>
         </div>
@@ -300,7 +250,7 @@ export default function HomePage() {
             <Wrench size={18} /> Disponibilidad por confirmar
           </span>
           <span>
-            <MapPin size={18} /> Dos ubicaciones en Mazatlán
+            <MapPin size={18} /> Atención automotriz en Mazatlán
           </span>
         </div>
       </section>
@@ -308,48 +258,32 @@ export default function HomePage() {
       <section id="selector" className="section selector-section">
         <div className="container">
           <SectionHeading
-            eyebrow="¿Qué necesitas?"
-            title="Te orientamos a la sede adecuada."
+            eyebrow="¿Qué necesita tu vehículo?"
+            title="Tecnología automotriz para volver a la ruta."
           >
-            Elegí el tipo de trabajo y revisá el establecimiento sugerido, su
-            dirección y sus teléfonos.
+            Elegí el tipo de solución y confirmá disponibilidad por teléfono.
           </SectionHeading>
           <div className="need-selector">
-            {selectorOptions.map(([label, business]) => (
+            {selectorOptions.map((label) => (
               <button
                 type="button"
                 key={label}
                 className={`need-chip ${selectedNeed === label ? "active" : ""}`}
-                onClick={() => {
-                  setSelectedNeed(label);
-                  setActiveBusiness(business);
-                }}
+                onClick={() => setSelectedNeed(label)}
                 aria-pressed={selectedNeed === label}
               >
-                {label === "Automóvil" ? (
-                  <CarFront size={18} />
-                ) : label === "Chip" ||
-                  label === "Control" ||
-                  label === "Presencia" ? (
-                  <Sparkles size={18} />
-                ) : (
-                  <KeyRound size={18} />
-                )}
+                <CarFront size={18} />
                 {label}
               </button>
             ))}
           </div>
           <div className="recommendation">
             <div className="recommendation-icon">
-              {selectedBusiness.id === "automotive" ? (
-                <CarFront />
-              ) : (
-                <DoorOpen />
-              )}
+              <CarFront />
             </div>
             <div>
               <p className="eyebrow">
-                Sede recomendada para {selectedNeed.toLowerCase()}
+                Solución recomendada para {selectedNeed.toLowerCase()}
               </p>
               <h3>{selectedBusiness.name}</h3>
               <p>{selectedBusiness.address}</p>
@@ -364,62 +298,26 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section
-        id="servicios"
-        className={`section dark-section ${activeBusiness}`}
-      >
+      <section id="servicios" className="section dark-section automotive">
         <div className="container">
           <SectionHeading
-            eyebrow="Dos formas de vivir el oficio"
-            title="La solución depende de lo que tengas enfrente."
+            eyebrow="Cerrajería automotriz"
+            title="Tecnología y oficio para tu vehículo."
           >
-            Conocé el alcance de cada establecimiento sin promesas generales:
-            confirmá siempre el caso concreto.
+            Soluciones para llaves, controles y sistemas electrónicos de acceso.
           </SectionHeading>
-          <div
-            className="business-switcher"
-            role="tablist"
-            aria-label="Seleccionar establecimiento"
-          >
-            {businesses.map((business) => (
-              <button
-                type="button"
-                key={business.id}
-                role="tab"
-                id={`business-tab-${business.id}`}
-                aria-controls="business-panel"
-                aria-selected={activeBusiness === business.id}
-                tabIndex={activeBusiness === business.id ? 0 : -1}
-                className={activeBusiness === business.id ? "active" : ""}
-                onClick={() => setActiveBusiness(business.id)}
-                onKeyDown={handleBusinessTabKeyDown}
-              >
-                {business.id === "traditional" ? <KeyRound /> : <CarFront />}
-                {business.name}
-              </button>
-            ))}
-          </div>
-          <div
-            className="service-layout"
-            id="business-panel"
-            role="tabpanel"
-            aria-labelledby={`business-tab-${activeBusiness}`}
-          >
+          <div className="service-layout" id="business-panel" role="tabpanel">
             <div>
-              <p className="service-kicker">
-                {businessById(activeBusiness).shortName}
-              </p>
-              <h3>{businessById(activeBusiness).description}</h3>
+              <p className="service-kicker">{automotiveBusiness.shortName}</p>
+              <h3>{automotiveBusiness.description}</h3>
               <a className="text-link" href="#contacto">
                 Consultar disponibilidad <ArrowRight size={16} />
               </a>
-              <div
-                className={`service-visual-frame ${activeBusiness === "traditional" ? "service-visual-frame-traditional" : "service-visual-frame-automotive"}`}
-              >
+              <div className="service-visual-frame service-visual-frame-automotive">
                 <Image
                   className="service-visual"
-                  src={businessById(activeBusiness).images.service}
-                  alt={businessById(activeBusiness).images.serviceAlt}
+                  src={automotiveBusiness.images.service}
+                  alt={automotiveBusiness.images.serviceAlt}
                   fill
                   sizes="(max-width: 800px) 100vw, 360px"
                 />
@@ -495,22 +393,15 @@ export default function HomePage() {
             <KeyRound size={28} />
           </div>
           <div>
-            <p className="eyebrow">Continuidad del oficio</p>
-            <h2>La experiencia sigue tomando distintas formas.</h2>
+            <p className="eyebrow">Origen del oficio</p>
+            <h2>Una historia creada por José Ovalle Durán.</h2>
             <p>{historySection.continuity}</p>
             <div className="continuity-grid">
               <article className="continuity-specialty">
                 <CarFront size={22} aria-hidden="true" />
                 <div>
-                  <h3>Sede automotriz</h3>
+                  <h3>Especialidad automotriz</h3>
                   <p>Llaves, controles y soluciones para vehículos.</p>
-                </div>
-              </article>
-              <article className="continuity-specialty">
-                <KeyRound size={22} aria-hidden="true" />
-                <div>
-                  <h3>Sede tradicional</h3>
-                  <p>Duplicado de llaves, cerraduras y servicio general.</p>
                 </div>
               </article>
             </div>
@@ -531,12 +422,12 @@ export default function HomePage() {
               [
                 "01",
                 "Identificá el caso",
-                "Casa, negocio, puerta, candado o vehículo.",
+                "Llave, control, chip, presencia o apertura de vehículo.",
               ],
               [
                 "02",
-                "Elegí la sede",
-                "Tradicional para cerrajería general; automotriz para vehículos.",
+                "Describí tu vehículo",
+                "Marca, modelo y año ayudan a confirmar la solución adecuada.",
               ],
               [
                 "03",
@@ -558,10 +449,9 @@ export default function HomePage() {
         <div className="container">
           <SectionHeading
             eyebrow="Dónde encontrarnos"
-            title="Dos ubicaciones, información concreta."
+            title="Una ubicación. Una especialidad."
           >
-            Abrí la búsqueda de cada sede en Google Maps y confirmá el horario
-            por teléfono.
+            Abrí la ubicación en Google Maps y confirmá el horario por teléfono.
           </SectionHeading>
           <div className="locations-grid">
             {businesses.map((business) => (
@@ -582,11 +472,7 @@ export default function HomePage() {
                 </div>
                 <div className="location-card-heading">
                   <span className="location-icon">
-                    {business.id === "traditional" ? (
-                      <KeyRound />
-                    ) : (
-                      <CarFront />
-                    )}
+                    <CarFront />
                   </span>
                   <span className="location-label">{business.shortName}</span>
                 </div>
@@ -669,8 +555,7 @@ export default function HomePage() {
               <h2>La llave correcta empieza por una llamada.</h2>
             </div>
             <p>
-              Elegí la sede según tu necesidad. Si no estás seguro, llamá y te
-              orientamos.
+              Contanos qué necesita tu vehículo y confirmamos disponibilidad.
             </p>
           </div>
           <div className="contact-grid">
@@ -683,7 +568,7 @@ export default function HomePage() {
                   className="button button-primary full-button"
                   href={phoneHref(business.phone)}
                 >
-                  Llamar a esta sede <Phone size={17} />
+                  Llamar a la cerrajería <Phone size={17} />
                 </a>
               </div>
             ))}
@@ -753,12 +638,12 @@ export default function HomePage() {
             type="button"
             className="panel-close"
             onClick={closePhonePanel}
-            aria-label="Cerrar ventana de selección de sede"
+            aria-label="Cerrar ventana de llamada"
           >
             <X />
           </button>
-          <p className="eyebrow">Elegí una sede</p>
-          <h2 id="phone-panel-title">¿A quién querés llamar?</h2>
+          <p className="eyebrow">Cerrajería automotriz</p>
+          <h2 id="phone-panel-title">¿Querés hablar con nosotros?</h2>
           {businesses.map((business) => (
             <div className="panel-business" key={business.id}>
               <strong>{business.name}</strong>

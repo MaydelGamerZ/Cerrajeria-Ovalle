@@ -1209,6 +1209,329 @@ h1 em {
     color: var(--graphite);
   }
 }
+
+/* Dark future-facing visual system */
+:root {
+  --void: #07090c;
+  --surface: #0d1117;
+  --surface-raised: #121923;
+  --surface-soft: #171f2a;
+  --ink: #f3f6f8;
+  --muted: #9ba9b6;
+  --line: rgba(154, 177, 196, 0.18);
+  --brass: #f0bd52;
+  --brass-light: #ffe09a;
+  --cyan: #69d8e8;
+  --shadow-soft: 0 24px 70px rgba(0, 0, 0, 0.34);
+}
+
+body {
+  background: var(--void);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.site-header {
+  background: rgba(7, 9, 12, 0.78);
+  border-bottom-color: var(--line);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.24);
+}
+
+.site-header[data-scrolled="true"] {
+  background: rgba(7, 9, 12, 0.96);
+  border-bottom-color: rgba(240, 189, 82, 0.34);
+}
+
+.desktop-nav,
+.mobile-nav a {
+  color: var(--muted);
+}
+
+.brand strong,
+.eyebrow,
+.service-kicker,
+.timeline-period,
+.location-label {
+  color: var(--brass-light);
+}
+
+.brand-logo {
+  filter: drop-shadow(0 0 18px rgba(240, 189, 82, 0.25));
+}
+
+.mobile-menu-button {
+  color: var(--ink);
+}
+
+.nav-call,
+.button-primary,
+.button-small {
+  background: var(--brass);
+  color: #101318;
+  box-shadow: 0 0 0 1px rgba(255, 224, 154, 0.28), 0 12px 28px
+    rgba(240, 189, 82, 0.2);
+}
+
+.nav-call:hover,
+.button-primary:hover {
+  background: var(--brass-light);
+  box-shadow: 0 0 26px rgba(240, 189, 82, 0.32);
+}
+
+.hero {
+  background: radial-gradient(
+      circle at 78% 18%,
+      rgba(105, 216, 232, 0.13),
+      transparent 23%
+    ),
+    radial-gradient(circle at 18% 70%, rgba(240, 189, 82, 0.1), transparent 30%),
+    var(--void);
+}
+
+.hero-grid {
+  opacity: 0.2;
+  background-image: linear-gradient(
+      rgba(105, 216, 232, 0.13) 1px,
+      transparent 1px
+    ), linear-gradient(90deg, rgba(105, 216, 232, 0.13) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(90deg, black, transparent 86%);
+}
+
+.hero h1,
+.section-heading h2,
+.contact-heading h2,
+.history-manifest h2 {
+  color: var(--ink);
+  text-shadow: 0 0 30px rgba(105, 216, 232, 0.08);
+}
+
+.hero h1 em {
+  color: var(--brass-light);
+}
+
+.hero-text,
+.section-lead,
+.recommendation p:not(.eyebrow),
+.process-card p,
+.location-detail,
+.faq-answer,
+.history-manifest .section-lead {
+  color: var(--muted);
+}
+
+.button-ghost {
+  border-color: rgba(105, 216, 232, 0.5);
+  color: var(--ink);
+}
+
+.button-ghost:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 22px rgba(105, 216, 232, 0.16);
+}
+
+.hero-card {
+  border-color: rgba(105, 216, 232, 0.55);
+  background: linear-gradient(
+    145deg,
+    rgba(105, 216, 232, 0.12),
+    rgba(240, 189, 82, 0.06) 50%,
+    rgba(255, 255, 255, 0.02)
+  );
+  box-shadow: 0 0 0 1px rgba(105, 216, 232, 0.08), 0 28px 90px
+    rgba(0, 0, 0, 0.55);
+}
+
+.hero-card-key,
+.hero-card-line {
+  color: var(--cyan);
+  background-color: var(--cyan);
+}
+
+.hero-card p,
+.hero-card-top {
+  color: var(--brass-light);
+}
+
+.trust-strip {
+  background: #0a0f14;
+  border-block: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.section,
+.faq-section,
+.locations-section,
+.history-section,
+.process-section {
+  background: var(--void);
+}
+
+.need-chip,
+.recommendation,
+.process-card,
+.location-card,
+.milestone-card,
+.history-manifest {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+.need-chip {
+  color: var(--muted);
+}
+
+.need-chip:hover,
+.need-chip.active {
+  border-color: var(--brass);
+  background: rgba(240, 189, 82, 0.12);
+  color: var(--brass-light);
+  box-shadow: 0 0 26px rgba(240, 189, 82, 0.12);
+}
+
+.recommendation-icon,
+.location-icon {
+  background: var(--surface-soft);
+  color: var(--brass);
+  box-shadow: 0 0 0 1px rgba(240, 189, 82, 0.28), 0 0 24px
+    rgba(240, 189, 82, 0.12);
+}
+
+.dark-section,
+.contact-section,
+.continuity-card {
+  background: var(--surface);
+}
+
+.dark-section.automotive {
+  background: radial-gradient(
+      circle at 78% 12%,
+      rgba(105, 216, 232, 0.14),
+      transparent 30%
+    ), var(--surface);
+}
+
+.business-switcher {
+  background: rgba(105, 216, 232, 0.38);
+}
+
+.business-switcher button {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+.business-switcher button.active {
+  background: var(--brass);
+  color: #11161b;
+}
+
+.business-switcher button:hover {
+  background: #202c38;
+}
+
+.service-list,
+.continuity-card p:last-child,
+.continuity-specialty p {
+  color: var(--muted);
+}
+
+.service-list svg,
+.text-link,
+.map-link,
+.location-detail svg,
+.phone-links a:hover,
+.continuity-symbol,
+.continuity-specialty svg {
+  color: var(--cyan);
+}
+
+.service-visual-frame,
+.location-photo-frame,
+.founder-photo-frame {
+  border-color: rgba(105, 216, 232, 0.42);
+  box-shadow: 0 0 0 1px rgba(105, 216, 232, 0.08), var(--shadow-soft);
+}
+
+.history-section::before {
+  border-color: rgba(105, 216, 232, 0.18);
+}
+
+.founder-card,
+.contact-card {
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+
+.milestone-card {
+  border-top-color: var(--brass);
+}
+
+.milestone-card > p:last-child,
+.timeline-item p:last-child,
+.owner-note span,
+.location-detail {
+  color: var(--muted);
+}
+
+.process-card span,
+.milestone-index,
+.founder-card-label,
+.owner-avatar {
+  color: var(--brass-light);
+}
+
+.faq-list,
+.faq-item {
+  border-color: var(--line);
+}
+
+.faq-question {
+  color: var(--ink);
+}
+
+.faq-question svg.rotate {
+  color: var(--brass);
+}
+
+.contact-card {
+  background: var(--surface-raised);
+}
+
+.contact-card .phone-links a {
+  color: var(--ink);
+}
+
+.site-footer {
+  background: #05070a;
+  border-top: 1px solid var(--line);
+}
+
+.phone-panel {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.panel-close,
+.panel-business strong {
+  color: var(--ink);
+}
+
+.panel-business {
+  border-color: var(--line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .process-card:hover,
+  .location-card:hover,
+  .milestone-card:hover,
+  .contact-card:hover {
+    border-color: rgba(105, 216, 232, 0.42);
+    box-shadow: 0 0 34px rgba(105, 216, 232, 0.1), var(--shadow-soft);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

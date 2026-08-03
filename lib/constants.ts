@@ -1,6 +1,6 @@
 export const siteName = "Cerrajería Ovalle";
 export const siteDescription =
-  "Cerrajería tradicional y automotriz en Mazatlán: llaves, cerraduras, aperturas y servicios para vehículos. Confirma disponibilidad por teléfono.";
+  "Cerrajería automotriz en Mazatlán: llaves, controles, chips, aperturas y soluciones para vehículos. Confirma disponibilidad por teléfono.";
 const normalizeSiteUrl = (value: string) => {
   const trimmedValue = value.trim();
 

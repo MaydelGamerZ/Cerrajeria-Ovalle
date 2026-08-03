@@ -1,8 +1,8 @@
 export const faqs = [
   {
-    question: "¿Cuál sede me corresponde?",
+    question: "¿Qué servicios automotrices ofrecen?",
     answer:
-      "La sede tradicional atiende llaves, chapas, cerraduras y servicios generales. La sede automotriz tiene mayor enfoque en vehículos y llaves electrónicas.",
+      "Realizan aperturas de vehículos, duplicados, fabricación de llaves, chips, controles, llaves de presencia y reparaciones según el caso.",
   },
   {
     question: "¿Atienden fuera del horario publicado?",
@@ -12,16 +12,15 @@ export const faqs = [
   {
     question: "¿Pueden hacer una llave automotriz desde cero?",
     answer:
-      "La sede automotriz realiza fabricación desde cero según modelo y trabajos de pérdida total según marca, modelo y año. La disponibilidad debe confirmarse.",
+      "La cerrajería automotriz realiza fabricación desde cero según modelo y trabajos de pérdida total según marca, modelo y año. La disponibilidad debe confirmarse.",
   },
   {
     question: "¿Tienen servicio a domicilio?",
     answer:
-      "La sede tradicional ofrece servicio a domicilio sujeto a disponibilidad. Confirma cobertura y condiciones por teléfono.",
+      "La atención y cualquier servicio a domicilio están sujetos a disponibilidad. Confirma cobertura y condiciones por teléfono.",
   },
   {
-    question: "¿Son una sola empresa?",
-    answer:
-      "Se presentan como dos establecimientos con enfoques distintos. Comparten continuidad del oficio, sin afirmar una única propiedad mercantil o razón social.",
+    question: "¿Quién creó Cerrajería Ovalle?",
+    answer: "Cerrajería Ovalle fue creada por José Ovalle Durán.",
   },
 ];

@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   icons: { icon: "/images/logo/LogoCJO.svg" },
 };
 
-const traditionalBusinessJsonLd = {
+const automotiveBusinessJsonLd = {
   "@context": "https://schema.org",
   "@type": ["LocalBusiness", "Locksmith"],
   name: businesses[0].name,
@@ -48,25 +48,6 @@ const traditionalBusinessJsonLd = {
   ),
 };
 
-const automotiveBusinessJsonLd = {
-  "@context": "https://schema.org",
-  "@type": ["LocalBusiness", "Locksmith"],
-  name: businesses[1].name,
-  url: siteUrl,
-  description: businesses[1].description,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: `${businesses[1].street} ${businesses[1].streetNumber}`,
-    addressLocality: businesses[1].addressLocality,
-    addressRegion: businesses[1].addressRegion,
-    postalCode: businesses[1].postalCode,
-    addressCountry: "MX",
-  },
-  telephone: [businesses[1].phone, businesses[1].alternatePhone].map(
-    (phone) => `+52 ${phone}`,
-  ),
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -74,13 +55,6 @@ export default function RootLayout({
     <html lang="es-MX">
       <body>
         {children}
-        <script
-          type="application/ld+json"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is generated from static local business data.
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(traditionalBusinessJsonLd),
-          }}
-        />
         <script
           type="application/ld+json"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is generated from static local business data.
