@@ -1,12 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.cerrajeria-ovalle.online" }],
-      "destination": "https://cerrajeria-ovalle.online/:path*",
-      "permanent": true
-    }
-  ]
+  "framework": "nextjs"
 }
