@@ -1079,6 +1079,72 @@ h1 em {
   align-items: center;
   gap: 7px;
 }
+.footer-social {
+  display: flex;
+  min-width: 170px;
+  flex: 0 1 210px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.footer-social h2 {
+  margin: 0;
+  color: var(--amber-soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.footer-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.footer-social a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  transition: color .2s var(--ease), background .2s var(--ease), border-color
+    .2s var(--ease), transform .2s var(--ease);
+}
+.footer-social a:first-child {
+  color: #d6a6d8;
+}
+.footer-social a:last-child {
+  color: var(--blue-soft);
+}
+.footer-social a:hover {
+  border-color: rgba(229, 184, 93, 0.7);
+  background: rgba(229, 184, 93, 0.1);
+  color: var(--amber-soft);
+  transform: translateY(-2px);
+}
+.footer-social a:first-child:hover {
+  border-color: rgba(189, 112, 196, 0.72);
+  background: rgba(189, 112, 196, 0.1);
+  color: #e8bce9;
+}
+.footer-social a:last-child:hover {
+  border-color: rgba(120, 183, 228, 0.72);
+  background: rgba(120, 183, 228, 0.1);
+  color: var(--blue-soft);
+}
+.footer-social svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
 
 .modal-backdrop {
   position: fixed;
@@ -1363,6 +1429,14 @@ h1 em {
     grid-column: 1 / -1;
     margin: 0;
   }
+  .footer-social {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+  .footer-social-links {
+    justify-content: flex-start;
+  }
   .modal-backdrop {
     padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
   }
@@ -1472,6 +1546,9 @@ h1 em {
     padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: 10px;
+  }
+  .footer-social {
+    width: 100%;
   }
   .faq-question {
     min-height: 68px;

@@ -820,6 +820,33 @@ export default function HomePage() {
             />
           </button>
           <p>Oficio de cerrajería en Mazatlán.</p>
+          <nav className="footer-social" aria-labelledby="footer-social-title">
+            <h2 id="footer-social-title">Redes sociales</h2>
+            <div className="footer-social-links">
+              <a
+                href="https://www.tiktok.com/@cerrajeriaovalle?_r=1&_t=ZS-98bhKBvHvSy"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok de Cerrajería Ovalle"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M16.6 5.8a4.7 4.7 0 0 0 2.8 1v2.7a7.4 7.4 0 0 1-2.8-.6v5.8a5.3 5.3 0 1 1-4.6-5.2v2.8a2.5 2.5 0 1 0 1.8 2.4V3h2.8v2.8Z" />
+                </svg>
+                <span>TikTok</span>
+              </a>
+              <a
+                href="https://www.facebook.com/share/1GHxq9U5rx/?mibextid=wwXIfr"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook de Cerrajería Ovalle"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.2-1.4 1.4-1.4h1.5V5.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2h-2.5V14h2.5v7h3Z" />
+                </svg>
+                <span>Facebook</span>
+              </a>
+            </div>
+          </nav>
           <button
             type="button"
             onClick={(event) => scrollToSection(event, "inicio")}
