@@ -87,6 +87,12 @@ a:focus-visible {
   align-items: center;
   min-height: 44px;
   flex: 0 0 auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 .brand-logo {
   display: block;
@@ -108,7 +114,8 @@ a:focus-visible {
   color: var(--muted);
   font-size: 13px;
 }
-.desktop-nav a:not(.nav-call) {
+.desktop-nav a:not(.nav-call),
+.desktop-nav button:not(.nav-call) {
   position: relative;
   display: inline-flex;
   min-height: 44px;
@@ -119,7 +126,8 @@ a:focus-visible {
   transition: color .2s var(--ease), background .2s var(--ease), border-color
     .2s var(--ease);
 }
-.desktop-nav a:not(.nav-call):hover {
+.desktop-nav a:not(.nav-call):hover,
+.desktop-nav button:not(.nav-call):hover {
   color: var(--blue-soft);
   background: rgba(120, 183, 228, 0.08);
   border-color: var(--line);
@@ -146,6 +154,15 @@ a:focus-visible {
 }
 .nav-call {
   padding: 0 16px;
+}
+.desktop-nav button,
+.hero-actions button,
+.text-link,
+.footer-inner button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 .nav-call:hover,
 .button-primary:hover,
@@ -1041,7 +1058,8 @@ h1 em {
   width: 62px;
   height: 62px;
 }
-.footer-inner > a:last-child {
+.footer-inner > a:last-child,
+.footer-inner > button:last-child {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1212,7 +1230,8 @@ h1 em {
     gap: 8px;
     padding: 8px 0 14px;
   }
-  .mobile-nav a {
+  .mobile-nav a,
+  .mobile-nav button {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1222,6 +1241,9 @@ h1 em {
     border-radius: 12px;
     background: var(--surface);
     color: var(--muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
   .hero-content,
   .service-layout,

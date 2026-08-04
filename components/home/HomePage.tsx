@@ -29,6 +29,13 @@ const businessById = (id: BusinessId) =>
 
 const selectorOptions = ["Automóvil", "Chip", "Control", "Presencia"] as const;
 
+const sectionNavigation = [
+  ["Servicios", "servicios"],
+  ["Historia", "historia"],
+  ["Ubicaciones", "ubicaciones"],
+  ["Preguntas", "faq"],
+] as const;
+
 function SectionHeading({
   eyebrow,
   title,
@@ -99,6 +106,17 @@ export default function HomePage() {
     setMobileOpen(false);
     mobileMenuButtonRef.current?.focus();
   }, []);
+
+  const scrollToSection = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>, sectionId: string) => {
+      event.preventDefault();
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    },
+    [],
+  );
 
   const restorePhoneTriggerFocus = useCallback(() => {
     if (phoneFocusRestoredRef.current) return;
@@ -309,10 +327,11 @@ export default function HomePage() {
     <main>
       <header className="site-header">
         <div className="container header-inner">
-          <a
+          <button
+            type="button"
             className="brand"
-            href="#inicio"
             aria-label="Cerrajería Ovalle, inicio"
+            onClick={(event) => scrollToSection(event, "inicio")}
           >
             <ResilientImage
               className="brand-logo"
@@ -324,21 +343,24 @@ export default function HomePage() {
               priority
               fallbackSrc="/images/logo/LogoCJO-removebg-preview.webp"
             />
-          </a>
+          </button>
           <nav className="desktop-nav" aria-label="Navegación principal">
-            {[
-              ["Servicios", "#servicios"],
-              ["Historia", "#historia"],
-              ["Ubicaciones", "#ubicaciones"],
-              ["Preguntas", "#faq"],
-            ].map(([label, href]) => (
-              <a key={href} href={href}>
+            {sectionNavigation.map(([label, sectionId]) => (
+              <button
+                type="button"
+                key={sectionId}
+                onClick={(event) => scrollToSection(event, sectionId)}
+              >
                 {label}
-              </a>
+              </button>
             ))}
-            <a className="nav-call" href="#contacto">
+            <button
+              type="button"
+              className="nav-call"
+              onClick={(event) => scrollToSection(event, "contacto")}
+            >
               <Phone size={16} /> Contacto
-            </a>
+            </button>
           </nav>
           <button
             type="button"
@@ -361,18 +383,21 @@ export default function HomePage() {
             className="mobile-nav container"
             aria-label="Navegación móvil"
           >
-            {[
-              ["Servicios", "#servicios"],
-              ["Historia", "#historia"],
-              ["Ubicaciones", "#ubicaciones"],
-              ["Preguntas", "#faq"],
-              ["Contacto", "#contacto"],
-            ].map(([label, href]) => (
-              <a key={href} href={href} onClick={closeMobileMenu}>
-                {label}
-                <ArrowRight size={16} />
-              </a>
-            ))}
+            {[...sectionNavigation, ["Contacto", "contacto"]].map(
+              ([label, sectionId]) => (
+                <button
+                  type="button"
+                  key={sectionId}
+                  onClick={(event) => {
+                    scrollToSection(event, sectionId);
+                    closeMobileMenu();
+                  }}
+                >
+                  {label}
+                  <ArrowRight size={16} />
+                </button>
+              ),
+            )}
           </nav>
         )}
       </header>
@@ -390,12 +415,20 @@ export default function HomePage() {
               en Mazatlán.
             </p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#selector">
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={(event) => scrollToSection(event, "selector")}
+              >
                 Ver servicios <ArrowRight size={18} />
-              </a>
-              <a className="button button-ghost" href="#historia">
+              </button>
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={(event) => scrollToSection(event, "historia")}
+              >
                 Conocer la historia
-              </a>
+              </button>
             </div>
           </div>
           <div className="hero-card">
@@ -496,9 +529,13 @@ export default function HomePage() {
             <div>
               <p className="service-kicker">{automotiveBusiness.shortName}</p>
               <h3>{automotiveBusiness.description}</h3>
-              <a className="text-link" href="#contacto">
+              <button
+                type="button"
+                className="text-link"
+                onClick={(event) => scrollToSection(event, "contacto")}
+              >
                 Consultar disponibilidad <ArrowRight size={16} />
-              </a>
+              </button>
               <div className="service-visual-frame service-visual-frame-automotive">
                 <ResilientImage
                   className="service-visual"
@@ -767,7 +804,11 @@ export default function HomePage() {
 
       <footer className="site-footer">
         <div className="container footer-inner">
-          <a className="brand" href="#inicio">
+          <button
+            type="button"
+            className="brand"
+            onClick={(event) => scrollToSection(event, "inicio")}
+          >
             <ResilientImage
               className="brand-logo"
               src="/images/logo/LogoCJO-removebg-preview.avif"
@@ -777,17 +818,23 @@ export default function HomePage() {
               sizes="62px"
               fallbackSrc="/images/logo/LogoCJO-removebg-preview.webp"
             />
-          </a>
+          </button>
           <p>Oficio de cerrajería en Mazatlán.</p>
-          <a href="#inicio">
+          <button
+            type="button"
+            onClick={(event) => scrollToSection(event, "inicio")}
+          >
             Volver arriba <ArrowRight size={15} />
-          </a>
+          </button>
         </div>
       </footer>
       <div className="mobile-bottom-bar">
-        <a href="#ubicaciones">
+        <button
+          type="button"
+          onClick={(event) => scrollToSection(event, "ubicaciones")}
+        >
           <MapPin size={17} /> Ubicaciones
-        </a>
+        </button>
         <button
           type="button"
           onClick={(event) => openPhonePanel(event.currentTarget)}

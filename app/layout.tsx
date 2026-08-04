@@ -33,7 +33,13 @@ export const metadata: Metadata = {
     siteName,
     url: siteUrl,
   },
-  icons: { icon: "/images/logo/LogoCJO.svg" },
+  icons: {
+    icon: {
+      url: "/images/logo/LogoCJO-removebg-preview.png",
+      type: "image/png",
+      sizes: "445x445",
+    },
+  },
   appleWebApp: {
     capable: true,
     title: "Cerrajería Ovalle Automotriz",
