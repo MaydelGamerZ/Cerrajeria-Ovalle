@@ -3,6 +3,11 @@ import "./globals.css";
 import { businesses } from "@/data/businesses";
 import { siteDescription, siteName, siteUrl } from "@/lib/constants";
 
+const socialImageUrl = new URL(
+  "/images/logo/LogoCJO-removebg-preview.png",
+  siteUrl,
+).toString();
+
 export const viewport = {
   width: "device-width",
   initialScale: 1,
@@ -32,6 +37,11 @@ export const metadata: Metadata = {
     locale: "es_MX",
     siteName,
     url: siteUrl,
+    images: [{ url: socialImageUrl }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [socialImageUrl],
   },
   icons: {
     icon: [
@@ -59,6 +69,8 @@ const automotiveBusinessJsonLd = {
   name: businesses[0].name,
   url: siteUrl,
   description: businesses[0].description,
+  image: socialImageUrl,
+  logo: socialImageUrl,
   address: {
     "@type": "PostalAddress",
     streetAddress: `${businesses[0].street} ${businesses[0].streetNumber}`,
