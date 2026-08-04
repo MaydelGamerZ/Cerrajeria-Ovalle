@@ -20,8 +20,8 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import Image, { type ImageProps } from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const phoneHref = (phone: string) => `tel:${phone.replaceAll(" ", "")}`;
 const businessById = (id: BusinessId) =>
@@ -40,6 +40,30 @@ function SectionHeading({
       <h2>{title}</h2>
       {children && <p className="section-lead">{children}</p>}
     </div>
+  );
+}
+
+function ResilientImage({
+  fallbackSrc,
+  onError,
+  src,
+  ...props
+}: ImageProps & { fallbackSrc: string }) {
+  const [imageSrc, setImageSrc] = useState<ImageProps["src"]>(src);
+
+  useEffect(() => {
+    setImageSrc(src);
+  }, [src]);
+
+  return (
+    <Image
+      {...props}
+      src={imageSrc}
+      onError={(event) => {
+        if (imageSrc !== fallbackSrc) setImageSrc(fallbackSrc);
+        onError?.(event);
+      }}
+    />
   );
 }
 
@@ -64,9 +88,26 @@ export default function HomePage() {
     useState<(typeof selectorOptions)[number]>("Automóvil");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [phonePanel, setPhonePanel] = useState(false);
+  const [phoneDialogFallbackOpen, setPhoneDialogFallbackOpen] = useState(false);
   const phoneDialogRef = useRef<HTMLDialogElement>(null);
   const phoneCloseButtonRef = useRef<HTMLButtonElement>(null);
   const phoneTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
+  const phoneFocusRestoredRef = useRef(false);
+  const closeMobileMenu = useCallback(() => {
+    setMobileOpen(false);
+    mobileMenuButtonRef.current?.focus();
+  }, []);
+
+  const restorePhoneTriggerFocus = useCallback(() => {
+    if (phoneFocusRestoredRef.current) return;
+
+    phoneFocusRestoredRef.current = true;
+    const trigger = phoneTriggerRef.current;
+
+    if (trigger?.isConnected && !trigger.disabled) trigger.focus();
+  }, []);
 
   useEffect(() => {
     const dialog = phoneDialogRef.current;
@@ -78,13 +119,14 @@ export default function HomePage() {
         try {
           dialog.showModal();
         } catch {
-          // Keep the React-controlled fallback visible when native modal APIs fail.
+          setPhoneDialogFallbackOpen(true);
         }
       }
-      phoneCloseButtonRef.current?.focus();
+      if (!dialog.open) setPhoneDialogFallbackOpen(true);
       return;
     }
 
+    setPhoneDialogFallbackOpen(false);
     if (dialog.open) {
       try {
         dialog.close();
@@ -93,6 +135,140 @@ export default function HomePage() {
       }
     }
   }, [phonePanel]);
+
+  useEffect(() => {
+    if (
+      phonePanel &&
+      (phoneDialogFallbackOpen || phoneDialogRef.current?.open)
+    ) {
+      phoneCloseButtonRef.current?.focus();
+    }
+  }, [phonePanel, phoneDialogFallbackOpen]);
+
+  useEffect(() => {
+    const dialog = phoneDialogRef.current;
+    const isFallbackOpen =
+      phonePanel && phoneDialogFallbackOpen && dialog && !dialog.open;
+
+    if (!isFallbackOpen) return;
+
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusableInDialog = () =>
+      Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector));
+    const backgroundElements = Array.from(
+      dialog.parentElement?.children ?? [],
+    ).filter(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement && element !== dialog,
+    );
+    const supportsInert = "inert" in HTMLElement.prototype;
+    const originalInert = new Map<HTMLElement, boolean>();
+    const fallbackTabIndexes = new Map<HTMLElement, string | null>();
+    const fallbackAriaHidden = new Map<HTMLElement, string | null>();
+
+    for (const element of backgroundElements) {
+      if (supportsInert) {
+        const inertElement = element as HTMLElement & { inert: boolean };
+        originalInert.set(element, inertElement.inert);
+        inertElement.inert = true;
+      } else {
+        fallbackAriaHidden.set(element, element.getAttribute("aria-hidden"));
+        element.setAttribute("aria-hidden", "true");
+        for (const focusable of element.querySelectorAll<HTMLElement>(
+          focusableSelector,
+        )) {
+          fallbackTabIndexes.set(focusable, focusable.getAttribute("tabindex"));
+          focusable.setAttribute("tabindex", "-1");
+        }
+      }
+    }
+
+    const containFocus = () => {
+      const active = document.activeElement;
+      if (active && dialog.contains(active)) return;
+      focusableInDialog()[0]?.focus();
+    };
+    const containTab = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+
+      const focusable = focusableInDialog();
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (!first || !last) return;
+      if (event.shiftKey && (active === first || !dialog.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (active === last || !dialog.contains(active))
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("focusin", containFocus, true);
+    document.addEventListener("keydown", containTab, true);
+
+    return () => {
+      document.removeEventListener("focusin", containFocus, true);
+      document.removeEventListener("keydown", containTab, true);
+
+      if (supportsInert) {
+        for (const [element, inert] of originalInert) {
+          (element as HTMLElement & { inert: boolean }).inert = inert;
+        }
+      } else {
+        for (const element of backgroundElements) {
+          const ariaHidden = fallbackAriaHidden.get(element);
+          if (ariaHidden === null || ariaHidden === undefined) {
+            element.removeAttribute("aria-hidden");
+          } else {
+            element.setAttribute("aria-hidden", ariaHidden);
+          }
+        }
+        for (const [focusable, tabIndex] of fallbackTabIndexes) {
+          if (tabIndex === null) focusable.removeAttribute("tabindex");
+          else focusable.setAttribute("tabindex", tabIndex);
+        }
+      }
+
+      restorePhoneTriggerFocus();
+    };
+  }, [phonePanel, phoneDialogFallbackOpen, restorePhoneTriggerFocus]);
+
+  useEffect(() => {
+    let focusFrame: number | undefined;
+
+    if (mobileOpen) {
+      focusFrame = requestAnimationFrame(() => {
+        mobileNavRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+      });
+    }
+
+    const closeForDesktop = () => {
+      if (window.matchMedia("(min-width: 821px)").matches && mobileOpen) {
+        closeMobileMenu();
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && mobileOpen) {
+        event.preventDefault();
+        closeMobileMenu();
+      }
+    };
+
+    window.addEventListener("resize", closeForDesktop);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      if (focusFrame !== undefined) cancelAnimationFrame(focusFrame);
+      window.removeEventListener("resize", closeForDesktop);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [closeMobileMenu, mobileOpen]);
 
   useEffect(() => {
     const header = document.querySelector<HTMLElement>(".site-header");
@@ -111,22 +287,21 @@ export default function HomePage() {
 
   const openPhonePanel = (trigger: HTMLButtonElement) => {
     phoneTriggerRef.current = trigger;
+    phoneFocusRestoredRef.current = false;
     setPhonePanel(true);
-  };
-
-  const restorePhoneTriggerFocus = () => {
-    const trigger = phoneTriggerRef.current;
-
-    if (trigger?.isConnected && !trigger.disabled) trigger.focus();
   };
 
   const closePhonePanel = () => {
     const dialog = phoneDialogRef.current;
 
-    if (dialog?.open) dialog.close();
+    if (dialog?.open) {
+      dialog.close();
+    } else {
+      restorePhoneTriggerFocus();
+    }
+    setPhoneDialogFallbackOpen(false);
     setPhonePanel(false);
   };
-  const selectedBusiness = useMemo(() => businessById("automotive"), []);
   const automotiveBusiness = businessById("automotive");
   const serviceGroups = automotiveServices;
 
@@ -139,7 +314,7 @@ export default function HomePage() {
             href="#inicio"
             aria-label="Cerrajería Ovalle, inicio"
           >
-            <Image
+            <ResilientImage
               className="brand-logo"
               src="/images/logo/LogoCJO-removebg-preview.avif"
               alt="Logotipo de Cerrajería Ovalle con una llave dorada"
@@ -147,6 +322,7 @@ export default function HomePage() {
               height={68}
               sizes="(max-width: 800px) 60px, 68px"
               priority
+              fallbackSrc="/images/logo/LogoCJO-removebg-preview.webp"
             />
           </a>
           <nav className="desktop-nav" aria-label="Navegación principal">
@@ -167,15 +343,24 @@ export default function HomePage() {
           <button
             type="button"
             className="icon-button mobile-menu-button"
+            ref={mobileMenuButtonRef}
             aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-controls="mobile-navigation"
+            onClick={() =>
+              mobileOpen ? closeMobileMenu() : setMobileOpen(true)
+            }
           >
             {mobileOpen ? <X /> : <Menu />}
           </button>
         </div>
         {mobileOpen && (
-          <nav className="mobile-nav container" aria-label="Navegación móvil">
+          <nav
+            ref={mobileNavRef}
+            id="mobile-navigation"
+            className="mobile-nav container"
+            aria-label="Navegación móvil"
+          >
             {[
               ["Servicios", "#servicios"],
               ["Historia", "#historia"],
@@ -183,7 +368,7 @@ export default function HomePage() {
               ["Preguntas", "#faq"],
               ["Contacto", "#contacto"],
             ].map(([label, href]) => (
-              <a key={href} href={href} onClick={() => setMobileOpen(false)}>
+              <a key={href} href={href} onClick={closeMobileMenu}>
                 {label}
                 <ArrowRight size={16} />
               </a>
@@ -215,13 +400,14 @@ export default function HomePage() {
           </div>
           <div className="hero-card">
             <div className="hero-photo-frame">
-              <Image
+              <ResilientImage
                 className="hero-photo"
                 src={automotiveBusiness.images.storefront}
                 alt={automotiveBusiness.images.storefrontAlt}
                 fill
                 sizes="(max-width: 800px) 100vw, 390px"
                 priority
+                fallbackSrc="/images/business/automotive-storefront.webp"
               />
               <div className="hero-photo-caption">
                 <span>Av. Francisco Solís 07</span>
@@ -285,12 +471,12 @@ export default function HomePage() {
               <p className="eyebrow">
                 Solución recomendada para {selectedNeed.toLowerCase()}
               </p>
-              <h3>{selectedBusiness.name}</h3>
-              <p>{selectedBusiness.address}</p>
+              <h3>{automotiveBusiness.name}</h3>
+              <p>{automotiveBusiness.address}</p>
             </div>
             <a
               className="button button-small"
-              href={phoneHref(selectedBusiness.phone)}
+              href={phoneHref(automotiveBusiness.phone)}
             >
               Llamar <Phone size={16} />
             </a>
@@ -314,12 +500,13 @@ export default function HomePage() {
                 Consultar disponibilidad <ArrowRight size={16} />
               </a>
               <div className="service-visual-frame service-visual-frame-automotive">
-                <Image
+                <ResilientImage
                   className="service-visual"
                   src={automotiveBusiness.images.service}
                   alt={automotiveBusiness.images.serviceAlt}
                   fill
                   sizes="(max-width: 800px) 100vw, 360px"
+                  fallbackSrc="/images/business/automotive-key.webp"
                 />
               </div>
             </div>
@@ -352,12 +539,13 @@ export default function HomePage() {
             aria-label={`${historySection.founder.name}, ${historySection.founder.role}`}
           >
             <div className="founder-photo-frame">
-              <Image
+              <ResilientImage
                 className="founder-photo"
                 src={historySection.founder.image}
                 alt={historySection.founder.imageAlt}
                 fill
                 sizes="(max-width: 800px) 100vw, 30vw"
+                fallbackSrc="/images/business/founder-jose-ovalle-optimized.webp"
               />
             </div>
             <div className="founder-identity">
@@ -462,12 +650,13 @@ export default function HomePage() {
                 <div
                   className={`location-photo-frame location-photo-frame-${business.id}`}
                 >
-                  <Image
+                  <ResilientImage
                     className="location-photo"
                     src={business.images.storefront}
                     alt={business.images.storefrontAlt}
                     fill
                     sizes="(max-width: 800px) 100vw, 50vw"
+                    fallbackSrc="/images/business/automotive-storefront.webp"
                   />
                 </div>
                 <div className="location-card-heading">
@@ -579,13 +768,14 @@ export default function HomePage() {
       <footer className="site-footer">
         <div className="container footer-inner">
           <a className="brand" href="#inicio">
-            <Image
+            <ResilientImage
               className="brand-logo"
               src="/images/logo/LogoCJO-removebg-preview.avif"
               alt="Logotipo de Cerrajería Ovalle con una llave dorada"
               width={62}
               height={62}
               sizes="62px"
+              fallbackSrc="/images/logo/LogoCJO-removebg-preview.webp"
             />
           </a>
           <p>Oficio de cerrajería en Mazatlán.</p>
@@ -615,6 +805,7 @@ export default function HomePage() {
           closePhonePanel();
         }}
         onClose={() => {
+          setPhoneDialogFallbackOpen(false);
           setPhonePanel(false);
           restorePhoneTriggerFocus();
         }}
@@ -622,6 +813,36 @@ export default function HomePage() {
           if (event.target === event.currentTarget) closePhonePanel();
         }}
         onKeyDown={(event) => {
+          const dialog = phoneDialogRef.current;
+          const isFallback = phoneDialogFallbackOpen && !dialog?.open;
+
+          if (event.key === "Tab" && isFallback && dialog) {
+            const focusable = Array.from(
+              dialog.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+              ),
+            );
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (first && last) {
+              const active = document.activeElement;
+              if (
+                event.shiftKey &&
+                (active === first || !dialog.contains(active))
+              ) {
+                event.preventDefault();
+                last.focus();
+              } else if (
+                !event.shiftKey &&
+                (active === last || !dialog.contains(active))
+              ) {
+                event.preventDefault();
+                first.focus();
+              }
+            }
+          }
+
           if (
             event.key === "Escape" ||
             (event.key === "Enter" && event.target === event.currentTarget)
