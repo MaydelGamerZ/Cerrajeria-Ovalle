@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
-  alternates: { canonical: "/" },
+  alternates: { canonical: siteUrl },
   keywords: [
     "cerrajería Mazatlán",
     "duplicado de llaves",
@@ -34,12 +34,18 @@ export const metadata: Metadata = {
     url: siteUrl,
   },
   icons: {
-    icon: {
-      url: "/images/logo/LogoCJO-removebg-preview.png",
-      type: "image/png",
-      sizes: "445x445",
-    },
+    icon: [
+      { url: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/favicon.ico", type: "image/x-icon" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
+  manifest: "/site.webmanifest",
   appleWebApp: {
     capable: true,
     title: "Cerrajería Ovalle Automotriz",
