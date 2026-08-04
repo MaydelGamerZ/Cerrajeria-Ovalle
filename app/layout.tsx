@@ -3,6 +3,13 @@ import "./globals.css";
 import { businesses } from "@/data/businesses";
 import { siteDescription, siteName, siteUrl } from "@/lib/constants";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#050608",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -27,6 +34,11 @@ export const metadata: Metadata = {
     url: siteUrl,
   },
   icons: { icon: "/images/logo/LogoCJO.svg" },
+  appleWebApp: {
+    capable: true,
+    title: "Cerrajería Ovalle Automotriz",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 const automotiveBusinessJsonLd = {
