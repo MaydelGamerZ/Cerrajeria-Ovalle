@@ -1309,10 +1309,15 @@ h1 em {
 
   .hero-card-key {
     height: 92px;
+    background: transparent;
+    background-color: transparent;
+    color: var(--accent-gold-soft);
   }
 
   .hero-card-key svg {
     height: 82px;
+    color: var(--accent-gold-soft);
+    stroke-width: 0.9;
   }
 
   .trust-grid {
