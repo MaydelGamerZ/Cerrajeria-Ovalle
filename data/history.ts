@@ -1,7 +1,7 @@
 export const historySection = {
   eyebrow: "Una historia de trabajo",
   title: "El legado no se hereda: se practica.",
-  lead: "Cerrajería Ovalle Automotriz fue creada por José Ovalle Durán.",
+  lead: "Cerrajería Ovalle fue creada por José Ovalle Durán.",
   founder: {
     monogram: "JO",
     name: "José Ovalle Durán",
