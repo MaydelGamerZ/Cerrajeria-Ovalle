@@ -152,6 +152,12 @@ a:focus-visible {
   color: #11161b;
   box-shadow: 0 8px 22px rgba(229, 184, 93, 0.16);
 }
+.desktop-nav .nav-call {
+  background: var(--surface-raised);
+  border: 1px solid var(--amber);
+  color: var(--text);
+  box-shadow: 0 8px 22px rgba(229, 184, 93, 0.16);
+}
 .nav-call {
   padding: 0 16px;
 }
@@ -169,6 +175,15 @@ a:focus-visible {
 .button-small:hover {
   background: var(--amber-soft);
   transform: translateY(-2px);
+}
+.desktop-nav .nav-call:hover {
+  background: var(--surface-soft);
+  border-color: var(--amber-soft);
+  color: var(--text);
+}
+.desktop-nav .nav-call:active {
+  background: var(--surface);
+  transform: translateY(0);
 }
 .button {
   padding: 0 19px;
