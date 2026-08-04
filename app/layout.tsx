@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { businesses } from "@/data/businesses";
-import { siteDescription, siteName, siteUrl } from "@/lib/constants";
+import { SITE_URL, siteDescription, siteName } from "@/lib/constants";
 
 const socialImageUrl = new URL(
   "/images/logo/LogoCJO-removebg-preview.png",
-  siteUrl,
+  SITE_URL,
 ).toString();
 
 export const viewport = {
@@ -16,13 +16,13 @@ export const viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: `${siteName} | Cerrajería en Mazatlán`,
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
-  alternates: { canonical: siteUrl },
+  alternates: { canonical: `${SITE_URL}/` },
   keywords: [
     "cerrajería Mazatlán",
     "duplicado de llaves",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_MX",
     siteName,
-    url: siteUrl,
+    url: `${SITE_URL}/`,
     images: [{ url: socialImageUrl }],
   },
   twitter: {
@@ -67,7 +67,7 @@ const automotiveBusinessJsonLd = {
   "@context": "https://schema.org",
   "@type": ["LocalBusiness", "Locksmith"],
   name: businesses[0].name,
-  url: siteUrl,
+  url: `${SITE_URL}/`,
   description: businesses[0].description,
   image: socialImageUrl,
   logo: socialImageUrl,

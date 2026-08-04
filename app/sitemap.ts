@@ -1,10 +1,10 @@
-import { siteUrl } from "@/lib/constants";
+import { SITE_URL } from "@/lib/constants";
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: siteUrl,
+      url: `${SITE_URL}/`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
