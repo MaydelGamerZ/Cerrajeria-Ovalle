@@ -335,13 +335,13 @@ export default function HomePage() {
           >
             <ResilientImage
               className="brand-logo"
-              src="/icon.svg"
+              src="/images/logo/LogoCJO-removebg-preview.png"
               alt="Cerrajería Ovalle, iniciales CO"
               width={68}
               height={68}
               sizes="(max-width: 800px) 60px, 68px"
               priority
-              fallbackSrc="/icon.svg"
+              fallbackSrc="/images/logo/LogoCJO-removebg-preview.png"
             />
           </button>
           <nav className="desktop-nav" aria-label="Navegación principal">
@@ -443,8 +443,8 @@ export default function HomePage() {
                 fallbackSrc="/images/business/automotive-storefront.webp"
               />
               <div className="hero-photo-caption">
-                <span>Av. Francisco Solís 07</span>
-                <span>Mazatlán · Sinaloa</span>
+                <span>Av. Francisco Solís número 07</span>
+                <span>Colonia Francisco Villa · C.P. 82127 · Mazatlán, Sinaloa</span>
               </div>
             </div>
             <div className="hero-card-top">
@@ -811,12 +811,12 @@ export default function HomePage() {
           >
             <ResilientImage
               className="brand-logo"
-              src="/icon.svg"
+              src="/images/logo/LogoCJO-removebg-preview.png"
               alt="Cerrajería Ovalle, iniciales CO"
               width={62}
               height={62}
               sizes="62px"
-              fallbackSrc="/icon.svg"
+              fallbackSrc="/images/logo/LogoCJO-removebg-preview.png"
             />
           </button>
           <p>Oficio de cerrajería en Mazatlán.</p>

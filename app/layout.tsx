@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { businesses } from "@/data/businesses";
-import { SITE_URL, siteDescription, siteName } from "@/lib/constants";
+import {
+  businessAddress,
+  SITE_URL,
+  siteDescription,
+  siteLogoUrl,
+  siteName,
+} from "@/lib/constants";
 
-const iconUrl = new URL("/icon.svg", SITE_URL).toString();
 const canonicalUrl = `${SITE_URL}/`;
 
 export const viewport = {
@@ -20,6 +26,9 @@ export const metadata: Metadata = {
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
+  alternates: {
+    canonical: canonicalUrl,
+  },
   keywords: [
     "cerrajería Mazatlán",
     "duplicado de llaves",
@@ -34,16 +43,24 @@ export const metadata: Metadata = {
     locale: "es_MX",
     siteName,
     url: `${SITE_URL}/`,
-    images: [{ url: iconUrl, type: "image/svg+xml" }],
+    images: [{ url: siteLogoUrl, width: 445, height: 445, alt: siteName }],
   },
   twitter: {
     card: "summary_large_image",
-    images: [iconUrl],
+    title: "Cerrajería Ovalle | Cerrajería Automotriz en Mazatlán",
+    description: siteDescription,
+    images: [siteLogoUrl],
   },
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    shortcut: "/icon.svg",
-    apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
+      { url: "/favicon-192x192.png", type: "image/png", sizes: "192x192" },
+      { url: "/favicon-512x512.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },
   manifest: "/site.webmanifest",
   appleWebApp: {
@@ -59,12 +76,11 @@ const automotiveBusinessJsonLd = {
   name: businesses[0].name,
   url: `${SITE_URL}/`,
   description: businesses[0].description,
-  image: iconUrl,
-  logo: iconUrl,
+  image: siteLogoUrl,
+  logo: siteLogoUrl,
   address: {
     "@type": "PostalAddress",
-    streetAddress: businesses[0].address,
-    addressCountry: "MX",
+    ...businessAddress,
   },
   telephone: [businesses[0].phone, businesses[0].alternatePhone].map(
     (phone) => `+52 ${phone}`,
@@ -76,11 +92,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es-MX">
-      <head>
-        <link rel="canonical" href={canonicalUrl} />
-      </head>
       <body>
         {children}
+        <Analytics />
         <script
           type="application/ld+json"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is generated from static local business data.
