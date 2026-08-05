@@ -335,13 +335,13 @@ export default function HomePage() {
           >
             <ResilientImage
               className="brand-logo"
-              src="/images/logo/LogoCJO-removebg-preview.avif"
-              alt="Logotipo de Cerrajería Ovalle con una llave dorada"
+              src="/icon.svg"
+              alt="Cerrajería Ovalle, iniciales CO"
               width={68}
               height={68}
               sizes="(max-width: 800px) 60px, 68px"
               priority
-              fallbackSrc="/images/logo/LogoCJO-removebg-preview.webp"
+              fallbackSrc="/icon.svg"
             />
           </button>
           <nav className="desktop-nav" aria-label="Navegación principal">
@@ -444,7 +444,7 @@ export default function HomePage() {
               />
               <div className="hero-photo-caption">
                 <span>Av. Francisco Solís 07</span>
-                <span>Francisco Villa · Mazatlán</span>
+                <span>Mazatlán · Sinaloa</span>
               </div>
             </div>
             <div className="hero-card-top">
@@ -469,7 +469,7 @@ export default function HomePage() {
             <Wrench size={18} /> Disponibilidad por confirmar
           </span>
           <span>
-            <MapPin size={18} /> Atención automotriz en Mazatlán
+            <MapPin size={18} /> {automotiveBusiness.address}
           </span>
         </div>
       </section>
@@ -811,12 +811,12 @@ export default function HomePage() {
           >
             <ResilientImage
               className="brand-logo"
-              src="/images/logo/LogoCJO-removebg-preview.avif"
-              alt="Logotipo de Cerrajería Ovalle con una llave dorada"
+              src="/icon.svg"
+              alt="Cerrajería Ovalle, iniciales CO"
               width={62}
               height={62}
               sizes="62px"
-              fallbackSrc="/images/logo/LogoCJO-removebg-preview.webp"
+              fallbackSrc="/icon.svg"
             />
           </button>
           <p>Oficio de cerrajería en Mazatlán.</p>

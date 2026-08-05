@@ -21,21 +21,21 @@ git --version
 Desde la carpeta donde quieras guardar el proyecto, ejecutá:
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd <NOMBRE_DE_LA_CARPETA>
+git clone https://github.com/MaydelGamerZ/Cerrajeria-Ovalle.git
+cd Cerrajeria-Ovalle
 ```
 
-Reemplazá `<URL_DEL_REPOSITORIO>` y `<NOMBRE_DE_LA_CARPETA>` por los valores reales del repositorio. No publiques tokens ni credenciales dentro de la URL o de los archivos del proyecto.
+No publiques tokens ni credenciales dentro de la URL o de los archivos del proyecto.
 
 ## Instalar dependencias
 
-En la raíz del repositorio:
+En la raíz del repositorio, instalá exactamente las versiones registradas en `package-lock.json`:
 
 ```bash
-npm install
+npm ci
 ```
 
-El proyecto usa Next.js, React, TypeScript, Tailwind CSS, Lucide React y Biome. El archivo `package-lock.json` registra las versiones instaladas.
+El proyecto usa Next.js, React, TypeScript, Tailwind CSS, Lucide React y Biome. Si necesitás actualizar dependencias intencionalmente, usá `npm install` y revisá los cambios en `package-lock.json`.
 
 ## Variables de entorno
 
@@ -66,7 +66,21 @@ git diff --check
 - `npm run check` ejecuta las comprobaciones de Biome.
 - `npm run typecheck` verifica TypeScript sin emitir archivos.
 - `git diff --check` detecta espacios en blanco problemáticos en los cambios.
+- `npm run build` valida la compilación de producción antes de desplegar.
 - No hay un script `lint` definido actualmente en `package.json`.
+
+La verificación actual del repositorio es:
+
+- `npm ci`: completado correctamente.
+- `npm run typecheck`: completado correctamente.
+- `npm run build`: completado correctamente.
+- `npm run check`: puede fallar si los archivos tienen finales de línea distintos de los esperados por Biome. Si ocurre, revisá la salida de Biome y normalizá los finales de línea antes de volver a ejecutar el comando.
+
+Para revisar vulnerabilidades conocidas en las dependencias:
+
+```bash
+npm audit
+```
 
 ## Despliegue de producción
 
@@ -112,7 +126,7 @@ Después abrí `http://localhost:3001`.
 Confirmá que estés en la raíz del repositorio y volvé a instalar:
 
 ```bash
-npm install
+npm ci
 ```
 
 En Windows, un proceso de desarrollo abierto puede bloquear archivos dentro de `node_modules`. Cerrá primero las terminales o servidores de este proyecto y luego repetí la instalación.
@@ -124,3 +138,7 @@ Revisá `lib/constants.ts` y verificá que `SITE_URL` tenga la URL completa, inc
 ### Los chequeos fallan
 
 Ejecutá `npm run check` y `npm run typecheck` por separado para identificar cuál falla. Leé el archivo y la línea indicados; no tapes el problema agregando excepciones sin entender su causa.
+
+Si Biome reporta diferencias de formato por finales de línea (`CRLF`/`LF`), normalizá los archivos afectados según la configuración del repositorio y ejecutá nuevamente `npm run check`.
+
+Si `npm ci` informa vulnerabilidades, ejecutá `npm audit` para revisar el detalle. No uses `npm audit fix --force` sin comprobar antes los cambios de versiones y su compatibilidad con Next.js.

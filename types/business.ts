@@ -6,11 +6,6 @@ export type Business = {
   shortName: string;
   description: string;
   address: string;
-  street: string;
-  streetNumber: string;
-  addressLocality: string;
-  addressRegion: string;
-  postalCode: string;
   phone: string;
   alternatePhone: string;
   hours: string[];

@@ -1,6 +1,12 @@
 # Vercel Setup
 
-This project is a private Next.js application and uses Vercel's native Next.js detection. No `vercel.json` is required for the current setup.
+This project is a private Next.js application and uses Vercel's native Next.js detection. The repository keeps the minimal `vercel.json` framework declaration.
+
+## Production domain
+
+The canonical production domain is `https://www.cerrajeria-ovalle.online/`. In Vercel Project Settings > Domains, add both domains and set `www.cerrajeria-ovalle.online` as the primary domain. Configure `cerrajeria-ovalle.online` as a permanent redirect to the primary `www` domain. This provider-side setting cannot be completed from this repository alone.
+
+DNS records and domain verification must be completed in the DNS provider and Vercel account. Do not point SEO metadata at a deployment URL.
 
 ## Local verification
 

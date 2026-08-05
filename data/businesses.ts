@@ -6,19 +6,13 @@ export const businesses: Business[] = [
     name: "Cerrajería Ovalle Automotriz Mazatlán",
     shortName: "Automotriz",
     description:
-      "Soluciones automotrices para llaves, controles y sistemas de acceso vehicular.",
-    address:
-      "Av. Francisco Solís número 07, colonia Francisco Villa, C.P. 82127, Mazatlán, Sinaloa.",
-    street: "Av. Francisco Solís",
-    streetNumber: "07",
-    addressLocality: "Mazatlán",
-    addressRegion: "Sinaloa",
-    postalCode: "82127",
+      "Cerrajería automotriz en Mazatlán. Llaves, chips, controles, aperturas y sistemas de acceso vehicular. Visítanos en Av. Francisco Solís 07.",
+    address: "Av. Francisco Solís 07",
     phone: "669 121 1298",
     alternatePhone: "669 431 0192",
     hours: ["Lunes a sábado · 8:30–19:00", "Domingo · cerrado"],
     mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Av.+Francisco+Solis+07+Francisco+Villa+Mazatlan+Sinaloa",
+      "https://www.google.com/maps/search/?api=1&query=Av.+Francisco+Solis+07",
     accent: "blue",
     images: {
       storefront: "/images/business/automotive-storefront.avif",
