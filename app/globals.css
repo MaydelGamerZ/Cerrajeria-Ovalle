@@ -96,15 +96,14 @@ a:focus-visible {
 }
 .brand-logo {
   display: block;
-  width: 72px;
-  height: 72px;
+  width: 150px;
+  height: 58px;
   object-fit: contain;
-  filter: drop-shadow(0 5px 12px rgba(229, 184, 93, 0.2));
   transition: width .25s var(--ease), height .25s var(--ease), transform .25s
     var(--ease);
 }
 .site-header[data-scrolled="true"] .brand-logo {
-  width: 58px;
+  width: 150px;
   height: 58px;
 }
 .desktop-nav {
@@ -1070,8 +1069,8 @@ h1 em {
   color: var(--text);
 }
 .footer-inner .brand-logo {
-  width: 62px;
-  height: 62px;
+  width: 180px;
+  height: 75px;
 }
 .footer-inner > a:last-child,
 .footer-inner > button:last-child {
@@ -1303,8 +1302,8 @@ h1 em {
   }
   .brand-logo,
   .site-header[data-scrolled="true"] .brand-logo {
-    width: 62px;
-    height: 62px;
+    width: 115px;
+    height: 46px;
   }
   .mobile-nav {
     display: grid;

@@ -335,13 +335,13 @@ export default function HomePage() {
           >
             <ResilientImage
               className="brand-logo"
-              src="/images/logo/LogoCJO-removebg-preview.png"
-              alt="Cerrajería Ovalle, iniciales CO"
-              width={68}
-              height={68}
-              sizes="(max-width: 800px) 60px, 68px"
+              src="/images/logo/logo-cerrajeria-ovalle.png"
+              alt="Cerrajería Ovalle Automotriz Mazatlán"
+              width={150}
+              height={58}
+              sizes="(max-width: 800px) 115px, 150px"
               priority
-              fallbackSrc="/images/logo/LogoCJO-removebg-preview.png"
+              fallbackSrc="/images/logo/logo-cerrajeria-ovalle.png"
             />
           </button>
           <nav className="desktop-nav" aria-label="Navegación principal">
@@ -815,12 +815,12 @@ export default function HomePage() {
           >
             <ResilientImage
               className="brand-logo"
-              src="/images/logo/LogoCJO-removebg-preview.png"
-              alt="Cerrajería Ovalle, iniciales CO"
-              width={62}
-              height={62}
-              sizes="62px"
-              fallbackSrc="/images/logo/LogoCJO-removebg-preview.png"
+              src="/images/logo/logo-cerrajeria-ovalle.png"
+              alt="Cerrajería Ovalle Automotriz Mazatlán"
+              width={180}
+              height={75}
+              sizes="180px"
+              fallbackSrc="/images/logo/logo-cerrajeria-ovalle.png"
             />
           </button>
            <p>Cerrajería Ovalle Automotriz Mazatlán.</p>

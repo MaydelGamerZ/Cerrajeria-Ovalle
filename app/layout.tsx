@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     locale: "es_MX",
     siteName,
     url: `${SITE_URL}/`,
-    images: [{ url: siteLogoUrl, width: 445, height: 445, alt: siteName }],
+    images: [{ url: siteLogoUrl, width: 1010, height: 577, alt: siteName }],
   },
   twitter: {
     card: "summary_large_image",
