@@ -1,6 +1,6 @@
-export const siteName = "Cerrajería Ovalle";
+export const siteName = "Cerrajería Ovalle Automotriz Mazatlán";
 export const siteDescription =
-  "Cerrajería automotriz en Mazatlán. Llaves, chips, controles, aperturas y sistemas de acceso vehicular. Visítanos en Av. Francisco Solís 07.";
+  "Una historia de trabajo iniciada por José Ovalle Durán y una experiencia que hoy continúa en soluciones de cerrajería automotriz en Mazatlán.";
 export const SITE_URL = "https://www.cerrajeria-ovalle.online";
 export const siteLogoUrl = `${SITE_URL}/images/logo/LogoCJO-removebg-preview.png`;
 export const businessAddress = {

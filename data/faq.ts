@@ -1,26 +1,37 @@
 export const faqs = [
   {
-    question: "¿Qué servicios automotrices ofrecen?",
+    question: "¿Qué servicios de cerrajería automotriz ofrecen?",
     answer:
-      "Realizan aperturas de vehículos, duplicados, fabricación de llaves, chips, controles, llaves de presencia y reparaciones según el caso.",
+      "Ofrecen aperturas de vehículos, recuperación de llaves, fabricación y duplicado de llaves, programación de chips y controles, llaves de presencia, reparaciones y soluciones por pérdida total, según compatibilidad.",
   },
   {
-    question: "¿Atienden fuera del horario publicado?",
+    question: "¿Cuál es el horario de atención?",
     answer:
-      "No se anuncia atención fuera del horario publicado. Los horarios son aproximados y conviene confirmar por teléfono antes de acudir.",
+      "Atienden de lunes a viernes de 9:00 a. m. a 7:00 p. m.; sábados de 9:00 a. m. a 5:00 p. m.; domingos cerrado.",
   },
   {
     question: "¿Pueden hacer una llave automotriz desde cero?",
     answer:
-      "La cerrajería automotriz realiza fabricación desde cero según modelo y trabajos de pérdida total según marca, modelo y año. La disponibilidad debe confirmarse.",
+      "Sí, según la marca, el modelo, el año y la compatibilidad del vehículo. Confirma la disponibilidad por teléfono.",
   },
   {
     question: "¿Tienen servicio a domicilio?",
     answer:
-      "La atención y cualquier servicio a domicilio están sujetos a disponibilidad. Confirma cobertura y condiciones por teléfono.",
+      "La disponibilidad de atención fuera del local debe confirmarse directamente por teléfono.",
   },
   {
-    question: "¿Quién creó Cerrajería Ovalle?",
-    answer: "Cerrajería Ovalle fue creada por José Ovalle Durán.",
+    question: "¿Dónde se ubican?",
+    answer:
+      "En Av. Francisco Solís número 07, colonia Francisco Villa, C.P. 82127, Mazatlán, Sinaloa, México.",
+  },
+  {
+    question: "¿Qué debo proporcionar para confirmar un servicio?",
+    answer:
+      "Indica el tipo de llave o control, la marca, el modelo y el año de tu vehículo para revisar la solución y disponibilidad.",
+  },
+  {
+    question: "¿Quién fundó Cerrajería Ovalle?",
+    answer:
+      "José Ovalle Durán fundó formalmente Cerrajería Ovalle el 3 de enero de 1980.",
   },
 ];

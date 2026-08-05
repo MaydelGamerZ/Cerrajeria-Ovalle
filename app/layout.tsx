@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { businesses } from "@/data/businesses";
+import { faqs } from "@/data/faq";
 import {
   businessAddress,
   SITE_URL,
@@ -22,7 +23,7 @@ export const viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Cerrajería Ovalle | Cerrajería Automotriz en Mazatlán",
+    default: "Cerrajería Ovalle | Historia y Cerrajería Automotriz en Mazatlán",
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
@@ -30,14 +31,15 @@ export const metadata: Metadata = {
     canonical: canonicalUrl,
   },
   keywords: [
-    "cerrajería Mazatlán",
-    "duplicado de llaves",
     "cerrajería automotriz Mazatlán",
-    "cerraduras",
+    "historia de Cerrajería Ovalle",
+    "llaves automotrices",
+    "programación de chips",
+    "controles automotrices",
     "apertura de vehículos",
   ],
   openGraph: {
-    title: "Cerrajería Ovalle | Cerrajería Automotriz en Mazatlán",
+    title: "Cerrajería Ovalle | Historia y Cerrajería Automotriz en Mazatlán",
     description: siteDescription,
     type: "website",
     locale: "es_MX",
@@ -47,7 +49,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Cerrajería Ovalle | Cerrajería Automotriz en Mazatlán",
+    title: "Cerrajería Ovalle | Historia y Cerrajería Automotriz en Mazatlán",
     description: siteDescription,
     images: [siteLogoUrl],
   },
@@ -85,6 +87,44 @@ const automotiveBusinessJsonLd = {
   telephone: [businesses[0].phone, businesses[0].alternatePhone].map(
     (phone) => `+52 ${phone}`,
   ),
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [
+        "https://schema.org/Monday",
+        "https://schema.org/Tuesday",
+        "https://schema.org/Wednesday",
+        "https://schema.org/Thursday",
+        "https://schema.org/Friday",
+      ],
+      opens: "09:00",
+      closes: "19:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: "https://schema.org/Saturday",
+      opens: "09:00",
+      closes: "17:00",
+    },
+  ],
+  hasMap: businesses[0].mapsUrl,
+  sameAs: [
+    "https://www.tiktok.com/@cerrajeriaovalle?_r=1&_t=ZS-98bhKBvHvSy",
+    "https://www.facebook.com/share/1GHxq9U5rx/?mibextid=wwXIfr",
+  ],
+};
+
+const faqPageJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: faq.answer,
+    },
+  })),
 };
 
 export default function RootLayout({
@@ -101,6 +141,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(automotiveBusinessJsonLd),
           }}
+        />
+        <script
+          type="application/ld+json"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: FAQ JSON-LD is generated from static local data.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPageJsonLd) }}
         />
       </body>
     </html>

@@ -31,8 +31,8 @@ const selectorOptions = ["Automóvil", "Chip", "Control", "Presencia"] as const;
 
 const sectionNavigation = [
   ["Servicios", "servicios"],
-  ["Historia", "historia"],
-  ["Ubicaciones", "ubicaciones"],
+  ["Nuestra historia", "historia"],
+  ["Ubicación", "ubicaciones"],
   ["Preguntas", "faq"],
 ] as const;
 
@@ -406,13 +406,12 @@ export default function HomePage() {
         <div className="hero-grid" />
         <div className="container hero-content">
           <div className="hero-copy">
-            <p className="eyebrow">Mazatlán · desde 1980</p>
+            <p className="eyebrow">Mazatlán · establecimiento fundado en 1980</p>
             <h1>
-              El oficio de abrir caminos, <em>una llave a la vez.</em>
+              Más de cinco décadas <em>abriendo caminos.</em>
             </h1>
             <p className="hero-text">
-              Soluciones para llaves, controles y sistemas de acceso vehicular
-              en Mazatlán.
+              Una historia de trabajo iniciada por José Ovalle Durán y una experiencia que hoy continúa en soluciones de cerrajería automotriz en Mazatlán.
             </p>
             <div className="hero-actions">
               <button
@@ -427,7 +426,7 @@ export default function HomePage() {
                 className="button button-ghost"
                 onClick={(event) => scrollToSection(event, "historia")}
               >
-                Conocer la historia
+                Conocer nuestra historia
               </button>
             </div>
           </div>
@@ -448,13 +447,13 @@ export default function HomePage() {
               </div>
             </div>
             <div className="hero-card-top">
-              <span>OFICIO LOCAL</span>
+              <span>TRADICIÓN Y TECNOLOGÍA</span>
               <LockKeyhole size={24} />
             </div>
             <div className="hero-card-key">
               <KeyRound size={190} strokeWidth={0.55} />
             </div>
-            <p>Llaves · controles · vehículos</p>
+            <p>Llaves · chips · controles · vehículos</p>
             <div className="hero-card-line" />
           </div>
         </div>
@@ -463,10 +462,10 @@ export default function HomePage() {
       <section className="trust-strip">
         <div className="container trust-grid">
           <span>
-            <ShieldCheck size={18} /> Información clara
+             <ShieldCheck size={18} /> Más de 50 años de experiencia en el oficio
           </span>
           <span>
-            <Wrench size={18} /> Disponibilidad por confirmar
+             <Wrench size={18} /> Atención y disponibilidad por confirmar
           </span>
           <span>
             <MapPin size={18} /> {automotiveBusiness.address}
@@ -478,9 +477,9 @@ export default function HomePage() {
         <div className="container">
           <SectionHeading
             eyebrow="¿Qué necesita tu vehículo?"
-            title="Tecnología automotriz para volver a la ruta."
+            title="Encuentra la solución adecuada para volver a la ruta."
           >
-            Elegí el tipo de solución y confirmá disponibilidad por teléfono.
+            Elige el tipo de servicio y comunícate con nosotros para confirmar disponibilidad según la marca, el modelo y el año de tu vehículo.
           </SectionHeading>
           <div className="need-selector">
             {selectorOptions.map((label) => (
@@ -502,10 +501,11 @@ export default function HomePage() {
             </div>
             <div>
               <p className="eyebrow">
-                Solución recomendada para {selectedNeed.toLowerCase()}
+                 Servicio relacionado con: {selectedNeed.toLowerCase()}
               </p>
               <h3>{automotiveBusiness.name}</h3>
-              <p>{automotiveBusiness.address}</p>
+               <p>{automotiveBusiness.name}</p>
+               <p>{automotiveBusiness.address}</p>
             </div>
             <a
               className="button button-small"
@@ -521,13 +521,13 @@ export default function HomePage() {
         <div className="container">
           <SectionHeading
             eyebrow="Cerrajería automotriz"
-            title="Tecnología y oficio para tu vehículo."
+            title="Experiencia tradicional con tecnología actual."
           >
-            Soluciones para llaves, controles y sistemas electrónicos de acceso.
+            Atención especializada en llaves automotrices, chips, controles, aperturas y sistemas de acceso para vehículos en Mazatlán.
           </SectionHeading>
           <div className="service-layout" id="business-panel" role="tabpanel">
             <div>
-              <p className="service-kicker">{automotiveBusiness.shortName}</p>
+              <p className="service-kicker">SERVICIOS PARA VEHÍCULOS</p>
               <h3>{automotiveBusiness.description}</h3>
               <button
                 type="button"
@@ -556,6 +556,9 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
+          <p className="small-note">
+            La disponibilidad y compatibilidad de cada servicio deben confirmarse por teléfono.
+          </p>
         </div>
       </section>
 
@@ -586,7 +589,7 @@ export default function HomePage() {
               />
             </div>
             <div className="founder-identity">
-              <span className="founder-card-label">Fundador</span>
+              <span className="founder-card-label">FUNDADOR</span>
               <strong>{historySection.founder.name}</strong>
               <span>{historySection.founder.role}</span>
             </div>
@@ -618,18 +621,19 @@ export default function HomePage() {
             <KeyRound size={28} />
           </div>
           <div>
-            <p className="eyebrow">Origen del oficio</p>
-            <h2>Una historia creada por José Ovalle Durán.</h2>
+             <p className="eyebrow">Del oficio tradicional a la tecnología automotriz</p>
+             <h2>La experiencia permanece, aunque las llaves hayan cambiado.</h2>
             <p>{historySection.continuity}</p>
             <div className="continuity-grid">
               <article className="continuity-specialty">
                 <CarFront size={22} aria-hidden="true" />
                 <div>
-                  <h3>Especialidad automotriz</h3>
-                  <p>Llaves, controles y soluciones para vehículos.</p>
+                  <h3>Especialización actual</h3>
+                  <p>Llaves automotrices, chips, controles, aperturas y sistemas de acceso vehicular.</p>
                 </div>
               </article>
             </div>
+            <p className="small-note">No existe una fecha pública confirmada para el inicio exacto de la especialización automotriz.</p>
           </div>
         </div>
       </section>
@@ -637,26 +641,26 @@ export default function HomePage() {
       <section className="section process-section">
         <div className="container">
           <SectionHeading
-            eyebrow="Antes de salir"
-            title="Un proceso simple y transparente."
+             eyebrow="Antes de visitarnos"
+             title="Ayúdanos a identificar la solución correcta."
           >
-            La mejor atención empieza con información precisa.
+            Comparte algunos datos de tu vehículo para orientarte mejor antes de acudir.
           </SectionHeading>
           <div className="process-grid">
             {[
               [
                 "01",
-                "Identificá el caso",
+                 "Identifica el caso",
                 "Llave, control, chip, presencia o apertura de vehículo.",
               ],
               [
                 "02",
-                "Describí tu vehículo",
+                 "Describe tu vehículo",
                 "Marca, modelo y año ayudan a confirmar la solución adecuada.",
               ],
               [
                 "03",
-                "Confirmá por teléfono",
+                 "Confirma por teléfono",
                 "Horarios, disponibilidad y condiciones pueden variar.",
               ],
             ].map(([number, title, text]) => (
@@ -673,10 +677,10 @@ export default function HomePage() {
       <section id="ubicaciones" className="section locations-section">
         <div className="container">
           <SectionHeading
-            eyebrow="Dónde encontrarnos"
-            title="Una ubicación. Una especialidad."
+             eyebrow="Ubicación"
+             title="Visítanos en Mazatlán."
           >
-            Abrí la ubicación en Google Maps y confirmá el horario por teléfono.
+            Consulta la ubicación en Google Maps y confirma el horario por teléfono antes de acudir.
           </SectionHeading>
           <div className="locations-grid">
             {businesses.map((business) => (
@@ -725,7 +729,7 @@ export default function HomePage() {
                   Ver en Google Maps <ArrowRight size={16} />
                 </a>
                 <p className="small-note">
-                  Horario aproximado. Confirmar por teléfono.
+                   La atención y disponibilidad deben confirmarse por teléfono.
                 </p>
               </article>
             ))}
@@ -737,9 +741,9 @@ export default function HomePage() {
         <div className="container faq-layout">
           <SectionHeading
             eyebrow="Preguntas frecuentes"
-            title="Sin letras chicas."
+             title="Respuestas claras antes de visitarnos."
           >
-            Lo que sabemos y lo que conviene confirmar.
+             Consulta información útil sobre servicios, horarios y ubicación.
           </SectionHeading>
           <div className="faq-list">
             {faqs.map((faq, index) => (
@@ -777,11 +781,11 @@ export default function HomePage() {
         <div className="container">
           <div className="contact-heading">
             <div>
-              <p className="eyebrow">Hablemos de tu caso</p>
-              <h2>La llave correcta empieza por una llamada.</h2>
+               <p className="eyebrow">Contacto</p>
+               <h2>Comunícate con nosotros.</h2>
             </div>
             <p>
-              Contanos qué necesita tu vehículo y confirmamos disponibilidad.
+               Comunícate para confirmar disponibilidad según la marca, el modelo y el año de tu vehículo.
             </p>
           </div>
           <div className="contact-grid">
@@ -819,7 +823,8 @@ export default function HomePage() {
               fallbackSrc="/images/logo/LogoCJO-removebg-preview.png"
             />
           </button>
-          <p>Oficio de cerrajería en Mazatlán.</p>
+           <p>Cerrajería Ovalle Automotriz Mazatlán.</p>
+           <p>Mazatlán, Sinaloa · Establecimiento fundado en 1980</p>
           <nav className="footer-social" aria-labelledby="footer-social-title">
             <h2 id="footer-social-title">Redes sociales</h2>
             <div className="footer-social-links">
@@ -860,7 +865,7 @@ export default function HomePage() {
           type="button"
           onClick={(event) => scrollToSection(event, "ubicaciones")}
         >
-          <MapPin size={17} /> Ubicaciones
+           <MapPin size={17} /> Ubicación
         </button>
         <button
           type="button"
@@ -937,8 +942,9 @@ export default function HomePage() {
           >
             <X />
           </button>
-          <p className="eyebrow">Cerrajería automotriz</p>
-          <h2 id="phone-panel-title">¿Querés hablar con nosotros?</h2>
+           <p className="eyebrow">Cerrajería Ovalle Automotriz</p>
+           <h2 id="phone-panel-title">Comunícate con nosotros</h2>
+           <p className="small-note">Lunes a viernes 9:00 a. m. a 7:00 p. m.; sábados 9:00 a. m. a 5:00 p. m.; domingos cerrado.</p>
           {businesses.map((business) => (
             <div className="panel-business" key={business.id}>
               <strong>{business.name}</strong>

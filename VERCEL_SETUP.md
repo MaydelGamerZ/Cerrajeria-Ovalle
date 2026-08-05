@@ -1,10 +1,10 @@
 # Vercel Setup
 
-This project is a private Next.js application and uses Vercel's native Next.js detection. Host redirects are defined in `next.config.ts`; `vercel.json` keeps the framework declaration.
+This project is a private Next.js application and uses Vercel's native Next.js detection. Host redirects are configured in `vercel.json`; `next.config.ts` does not define the host redirect.
 
 ## Production domain
 
-The canonical production domain is `https://www.cerrajeria-ovalle.online/`. The application permanently redirects `cerrajeria-ovalle.online` over HTTP or HTTPS to the HTTPS `www` host, and redirects HTTP requests for `www.cerrajeria-ovalle.online` to HTTPS while preserving paths and query parameters. Add both `.online` domains in Vercel Project Settings > Domains.
+The canonical production domain is `https://www.cerrajeria-ovalle.online/`. The Vercel configuration permanently redirects requests whose host is `cerrajeria-ovalle.online` to the HTTPS `www` host while preserving paths and query parameters. The `www.cerrajeria-ovalle.online` host does not match this redirect. Add both `.online` domains in Vercel Project Settings > Domains.
 
 DNS records and domain verification must be completed in the DNS provider and Vercel account. Do not point SEO metadata at a deployment URL.
 
@@ -34,7 +34,7 @@ npx vercel project ls
 
 `vercel project ls` requires an authenticated CLI session and lists projects only; it does not link or deploy a repository. `vercel build` requires local Vercel project settings. If `.vercel` metadata is absent, the CLI may report that project settings must be retrieved first.
 
-Current verification: `npm run check` and `npm run typecheck` pass. The application build was intentionally not executed in this workspace. No login, link, pull, deploy, or production command was run.
+Current verification: `npm run check`, `npm run typecheck`, and `npm run build` pass successfully. No login, link, pull, deploy, or production command was run.
 
 For an authorized local setup, provide `VERCEL_TOKEN` through the process environment without printing it and run:
 

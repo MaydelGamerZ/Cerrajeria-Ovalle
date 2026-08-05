@@ -1,32 +1,48 @@
 export const historySection = {
-  eyebrow: "Una historia de trabajo",
-  title: "El legado no se hereda: se practica.",
-  lead: "Cerrajería Ovalle fue creada por José Ovalle Durán.",
+  eyebrow: "Nuestra historia",
+  title: "Un oficio que comenzó antes de abrir el primer local.",
+  lead:
+    "Entre 1967 y 1968, José Ovalle Durán aprendió y ejerció la cerrajería observando y trabajando con su cuñado cerrajero. Con trabajo, ahorro y experiencia, construyó una clientela que hizo posible abrir formalmente Cerrajería Ovalle el 3 de enero de 1980.",
   founder: {
     monogram: "JO",
     name: "José Ovalle Durán",
-    role: "Fundador",
+    role: "Fundador de Cerrajería Ovalle",
     image: "/images/business/founder-jose-ovalle.avif",
     imageAlt: "José Ovalle Durán, fundador de Cerrajería Ovalle",
   },
   continuity:
-    "La experiencia de José Ovalle Durán es el origen de una cerrajería enfocada completamente en soluciones automotrices.",
+    "El oficio comenzó con llaves, chapas y candados, y con el tiempo evolucionó hacia soluciones de cerrajería automotriz para vehículos en Mazatlán.",
 };
 
 export const historyTimeline = [
   {
     period: "1967–1968",
-    title: "Aprender el oficio",
-    text: "José Ovalle Durán comenzó una historia de aprendizaje, trabajo y perseverancia.",
+    title: "Aprender y ejercer el oficio",
+    text: "José Ovalle Durán aprendió y ejerció cerrajería observando y trabajando con su cuñado cerrajero.",
   },
   {
-    period: "Primeros años",
-    title: "Las primeras herramientas",
-    text: "Una primera duplicadora y un tornillo de banco acompañaron el crecimiento del oficio.",
+    period: "Primeros trabajos",
+    title: "Llaves, chapas y candados",
+    text: "Fabricaba llaves y realizaba aperturas y reparaciones de chapas y candados.",
+  },
+  {
+    period: "Un tiempo después",
+    title: "Seguir adelante",
+    text: "Después de quedarse sin empleo, trabajó un tiempo en una frutería mientras reunía ahorros.",
+  },
+  {
+    period: "Primeras herramientas",
+    title: "Viajar para comenzar",
+    text: "Con sus ahorros y el apoyo del dueño de la frutería, viajó a Ciudad de México por una máquina duplicadora y un tornillo de banco.",
+  },
+  {
+    period: "Años de trabajo",
+    title: "Construir una clientela",
+    text: "Durante años trabajó, ahorró, ganó experiencia y construyó una clientela basada en la confianza, la atención directa y las recomendaciones.",
   },
   {
     period: "3 de enero de 1980",
     title: "Apertura formal",
-    text: "José Ovalle Durán creó Cerrajería Ovalle y dio origen a una historia dedicada al oficio automotriz.",
+    text: "Abrió formalmente Cerrajería Ovalle en su local original de calle Genaro Estrada, en el Centro de Mazatlán, cerca de Benito Juárez.",
   },
 ];
