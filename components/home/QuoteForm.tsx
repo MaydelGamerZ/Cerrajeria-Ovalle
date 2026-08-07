@@ -117,6 +117,7 @@ export default function QuoteForm() {
             Website
           </label>
           <input
+            className="visually-hidden"
             id="quote-website"
             name="website"
             tabIndex={-1}
