@@ -525,6 +525,7 @@ export default function ReviewsSection() {
                 Website
               </label>
               <input
+                className="visually-hidden"
                 id="review-website"
                 name="website"
                 tabIndex={-1}
