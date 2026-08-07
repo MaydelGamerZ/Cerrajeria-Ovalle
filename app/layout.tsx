@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import type { Metadata } from "next";
 import "./globals.css";
 import { businesses } from "@/data/businesses";
 import { faqs } from "@/data/faq";
 import {
-  businessAddress,
   SITE_URL,
+  businessAddress,
   siteDescription,
   siteLogoUrl,
   siteName,
@@ -64,7 +64,9 @@ export const metadata: Metadata = {
       { url: "/favicon-512x512.png", type: "image/png", sizes: "512x512" },
     ],
     shortcut: "/favicon.ico",
-    apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
+    apple: [
+      { url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
+    ],
   },
   manifest: "/site.webmanifest",
   appleWebApp: {

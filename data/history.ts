@@ -1,8 +1,7 @@
 export const historySection = {
   eyebrow: "Nuestra historia",
   title: "Un oficio que comenzó antes de abrir el primer local.",
-  lead:
-    "Entre 1967 y 1968, José Ovalle Durán aprendió y ejerció la cerrajería observando y trabajando con su cuñado cerrajero. Con trabajo, ahorro y experiencia, construyó una clientela que hizo posible abrir formalmente Cerrajería Ovalle el 3 de enero de 1980.",
+  lead: "Entre 1967 y 1968, José Ovalle Durán aprendió y ejerció la cerrajería observando y trabajando con su cuñado cerrajero. Con trabajo, ahorro y experiencia, construyó una clientela que hizo posible abrir formalmente Cerrajería Ovalle el 3 de enero de 1980.",
   founder: {
     monogram: "JO",
     name: "José Ovalle Durán",

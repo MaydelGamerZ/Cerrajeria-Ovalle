@@ -1,7 +1,13 @@
 {
   "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
   "files": {
-    "ignore": [".next", ".vercel", "node_modules", "tsconfig.tsbuildinfo"]
+    "ignore": [
+      ".next",
+      ".vercel",
+      "node_modules",
+      "tsconfig.tsbuildinfo",
+      "supabase/.temp"
+    ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2 },
   "linter": { "enabled": true, "rules": { "recommended": true } }
