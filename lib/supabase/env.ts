@@ -17,12 +17,3 @@ export function getSupabaseEnv() {
 
   return { url, key };
 }
-
-export function getReviewImageUrl(path: string | null | undefined) {
-  if (!path || !/^reviews\/[0-9a-f-]+\.(jpg|jpeg|png|webp|gif)$/i.test(path)) {
-    return undefined;
-  }
-
-  const { url } = getSupabaseEnv();
-  return `${url.replace(/\/+$/, "")}/storage/v1/object/public/review-images/${path}`;
-}

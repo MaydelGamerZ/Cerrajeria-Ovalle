@@ -1,5 +1,5 @@
-import { getReviewImageUrl, hasSupabaseEnv } from "@/lib/supabase/env";
-import { validateQuote, validateReview } from "@/lib/validation";
+import { hasSupabaseEnv } from "@/lib/supabase/env";
+import { validateQuote } from "@/lib/validation";
 import { describe, expect, it } from "vitest";
 
 describe("quote validation", () => {
@@ -48,56 +48,5 @@ describe("Supabase environment", () => {
     if (key === undefined)
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = undefined;
     else process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = key;
-  });
-
-  it("derives review images only from the configured Supabase storage path", () => {
-    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://project.supabase.co/";
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "test-key";
-    expect(
-      getReviewImageUrl("reviews/123e4567-e89b-12d3-a456-426614174000.jpg"),
-    ).toBe(
-      "https://project.supabase.co/storage/v1/object/public/review-images/reviews/123e4567-e89b-12d3-a456-426614174000.jpg",
-    );
-    expect(
-      getReviewImageUrl("https://attacker.example/image.jpg"),
-    ).toBeUndefined();
-  });
-});
-
-describe("review validation", () => {
-  it("preserves required-field behavior", () => {
-    expect(validateReview({ name: "", rating: 0, comment: "" })).toEqual({
-      name: "Ingresá tu nombre.",
-      rating: "Elegí una calificación del 1 al 5.",
-      comment: "Escribí un comentario.",
-    });
-  });
-
-  it("rejects unsupported images", () => {
-    expect(
-      validateReview({
-        name: "Ana",
-        rating: 5,
-        comment: "Excelente",
-        image: { type: "application/pdf", size: 10 },
-      }),
-    ).toMatchObject({ image: "Elegí un archivo JPG, PNG, WebP o GIF válido." });
-  });
-
-  it.each([0, 6, 2.5, Number.NaN])("rejects rating %s", (rating) => {
-    expect(
-      validateReview({ name: "Ana", rating, comment: "Excelente" }),
-    ).toMatchObject({ rating: "Elegí una calificación del 1 al 5." });
-  });
-
-  it("rejects a filled review honeypot", () => {
-    expect(
-      validateReview({
-        name: "Ana",
-        rating: 5,
-        comment: "Excelente",
-        website: "bot",
-      }),
-    ).toMatchObject({ form: "No se pudo enviar el formulario." });
   });
 });

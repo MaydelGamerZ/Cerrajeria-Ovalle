@@ -36,10 +36,6 @@ npx vercel project ls
 
 Current verification: `npm run check`, `npm run typecheck`, and `npm run build` pass successfully. No login, link, pull, deploy, or production command was run.
 
-## Public submission operations
-
-Review image uploads use deterministic `reviews/{submission-id}.{extension}` paths. A client timeout does not cancel an in-flight Storage request, so the UI keeps the same submission and retrying converges on that path before inserting the review. Public clients cannot delete objects; orphan cleanup and server-side rate limiting require a privileged Supabase job or backend, which this repository does not implement. Vercel Analytics remains the available basic telemetry integration.
-
 For an authorized local setup, provide `VERCEL_TOKEN` through the process environment without printing it and run:
 
 ```powershell

@@ -2,7 +2,6 @@
 
 import CompletedWorksSection from "@/components/home/CompletedWorksSection";
 import QuoteForm from "@/components/home/QuoteForm";
-import ReviewsSection from "@/components/home/ReviewsSection";
 import { businesses } from "@/data/businesses";
 import { faqs } from "@/data/faq";
 import { historySection, historyTimeline } from "@/data/history";
@@ -599,7 +598,6 @@ export default function HomePage() {
       </section>
 
       <QuoteForm />
-      <ReviewsSection />
       <CompletedWorksSection />
 
       <section id="historia" className="section history-section">
