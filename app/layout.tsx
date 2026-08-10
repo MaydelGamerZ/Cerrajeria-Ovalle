@@ -6,12 +6,13 @@ import { faqs } from "@/data/faq";
 import {
   SITE_URL,
   businessAddress,
-  siteDescription,
   siteLogoUrl,
   siteName,
 } from "@/lib/constants";
 
 const canonicalUrl = `${SITE_URL}/`;
+const business = businesses[0];
+const seoDescription = `${siteName}: apertura, recuperación, fabricación, duplicado, programación y reparación de llaves y controles automotrices en Mazatlán. Tel. ${business.phone} / ${business.alternatePhone}. Lunes a viernes 9:00 a. m.–7:00 p. m.; sábados 9:00 a. m.–5:00 p. m.; domingos cerrado.`;
 
 export const viewport = {
   width: "device-width",
@@ -23,10 +24,11 @@ export const viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Cerrajería Ovalle | Historia y Cerrajería Automotriz en Mazatlán",
+    default:
+      "Cerrajería Ovalle Automotriz Mazatlán | Cerrajería Automotriz en Mazatlán",
     template: `%s | ${siteName}`,
   },
-  description: siteDescription,
+  description: seoDescription,
   alternates: {
     canonical: canonicalUrl,
   },
@@ -39,56 +41,87 @@ export const metadata: Metadata = {
     "apertura de vehículos",
   ],
   openGraph: {
-    title: "Cerrajería Ovalle | Historia y Cerrajería Automotriz en Mazatlán",
-    description: siteDescription,
+    title:
+      "Cerrajería Ovalle Automotriz Mazatlán | Cerrajería Automotriz en Mazatlán",
+    description: seoDescription,
     type: "website",
     locale: "es_MX",
     siteName,
-    url: `${SITE_URL}/`,
+    url: canonicalUrl,
     images: [{ url: siteLogoUrl, width: 1010, height: 577, alt: siteName }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Cerrajería Ovalle | Historia y Cerrajería Automotriz en Mazatlán",
-    description: siteDescription,
+    title:
+      "Cerrajería Ovalle Automotriz Mazatlán | Cerrajería Automotriz en Mazatlán",
+    description: seoDescription,
     images: [siteLogoUrl],
   },
   icons: {
     icon: [
-      { url: "/favicon.ico" },
-      { url: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
-      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
-      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
-      { url: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
-      { url: "/favicon-192x192.png", type: "image/png", sizes: "192x192" },
-      { url: "/favicon-512x512.png", type: "image/png", sizes: "512x512" },
+      { url: `${SITE_URL}/favicon.ico` },
+      {
+        url: `${SITE_URL}/favicon-16x16.png`,
+        type: "image/png",
+        sizes: "16x16",
+      },
+      {
+        url: `${SITE_URL}/favicon-32x32.png`,
+        type: "image/png",
+        sizes: "32x32",
+      },
+      {
+        url: `${SITE_URL}/favicon-48x48.png`,
+        type: "image/png",
+        sizes: "48x48",
+      },
+      {
+        url: `${SITE_URL}/favicon-96x96.png`,
+        type: "image/png",
+        sizes: "96x96",
+      },
+      {
+        url: `${SITE_URL}/favicon-192x192.png`,
+        type: "image/png",
+        sizes: "192x192",
+      },
+      {
+        url: `${SITE_URL}/favicon-512x512.png`,
+        type: "image/png",
+        sizes: "512x512",
+      },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: `${SITE_URL}/favicon.ico`,
     apple: [
-      { url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
+      {
+        url: `${SITE_URL}/apple-touch-icon.png`,
+        type: "image/png",
+        sizes: "180x180",
+      },
     ],
   },
-  manifest: "/site.webmanifest",
+  manifest: `${SITE_URL}/site.webmanifest`,
   appleWebApp: {
     capable: true,
-    title: "Cerrajería Ovalle Automotriz",
+    title: siteName,
     statusBarStyle: "black-translucent",
   },
 };
 
 const automotiveBusinessJsonLd = {
   "@context": "https://schema.org",
-  "@type": ["LocalBusiness", "Locksmith"],
-  name: businesses[0].name,
-  url: `${SITE_URL}/`,
-  description: businesses[0].description,
+  "@type": ["Locksmith", "LocalBusiness"],
+  "@id": `${SITE_URL}/#business`,
+  name: business.name,
+  url: canonicalUrl,
+  description: business.description,
   image: siteLogoUrl,
   logo: siteLogoUrl,
   address: {
     "@type": "PostalAddress",
     ...businessAddress,
   },
-  telephone: [businesses[0].phone, businesses[0].alternatePhone].map(
+  telephone: [business.phone, business.alternatePhone].map(
     (phone) => `+52 ${phone}`,
   ),
   openingHoursSpecification: [

@@ -25,7 +25,15 @@ afterEach(() => {
 describe("public configuration", () => {
   it("normalizes the configured canonical URL", () => {
     expect(SITE_URL).toMatch(/^https?:\/\/[^/]+$/);
-    expect(getSiteUrl("https://example.com/")).toBe("https://example.com");
+    expect(getSiteUrl("https://cerrajeria-ovalle.online/path?preview=1")).toBe(
+      "https://www.cerrajeria-ovalle.online",
+    );
+    expect(getSiteUrl("https://www.cerrajeria-ovalle.online/")).toBe(
+      "https://www.cerrajeria-ovalle.online",
+    );
+    expect(getSiteUrl("https://example.com/")).toBe(
+      "https://www.cerrajeria-ovalle.online",
+    );
     expect(getSiteUrl("javascript:alert(1)")).toBe(
       "https://www.cerrajeria-ovalle.online",
     );

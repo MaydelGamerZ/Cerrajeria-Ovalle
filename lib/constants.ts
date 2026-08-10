@@ -12,6 +12,16 @@ export function getSiteUrl(configuredUrl = process.env.NEXT_PUBLIC_SITE_URL) {
     if (url.protocol !== "http:" && url.protocol !== "https:") {
       return DEFAULT_SITE_URL;
     }
+    url.protocol = "https:";
+    if (url.hostname === "cerrajeria-ovalle.online") {
+      url.hostname = "www.cerrajeria-ovalle.online";
+    }
+    if (url.hostname !== "www.cerrajeria-ovalle.online") {
+      return DEFAULT_SITE_URL;
+    }
+    url.pathname = "";
+    url.search = "";
+    url.hash = "";
     return url.toString().replace(/\/$/, "");
   } catch {
     return DEFAULT_SITE_URL;
