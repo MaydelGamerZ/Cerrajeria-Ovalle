@@ -269,7 +269,9 @@ export default function HomePage() {
 
     if (mobileOpen) {
       focusFrame = requestAnimationFrame(() => {
-        mobileNavRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+        mobileNavRef.current
+          ?.querySelector<HTMLButtonElement>("button:not([disabled])")
+          ?.focus();
       });
     }
 
