@@ -1081,77 +1081,8 @@ h1 em {
 .full-button {
   width: 100%;
 }
-.quote-section,
 .works-section {
   background: var(--void);
-}
-.quote-layout {
-  display: grid;
-  grid-template-columns: .8fr 1.2fr;
-  gap: 100px;
-  align-items: start;
-}
-.quote-layout h2 {
-  max-width: 650px;
-  margin-bottom: 16px;
-  color: var(--text);
-  font-size: clamp(40px, 6vw, 72px);
-  line-height: 0.95;
-  font-weight: 500;
-}
-.quote-form {
-  display: grid;
-  gap: 18px;
-  padding: 32px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-.form-field {
-  display: grid;
-  gap: 8px;
-}
-.form-field label {
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 700;
-}
-.form-field input,
-.form-field textarea {
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 13px 14px;
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  line-height: 1.45;
-}
-.form-field textarea {
-  resize: vertical;
-}
-.form-field input:focus,
-.form-field textarea:focus {
-  border-color: var(--blue);
-  outline: 2px solid rgba(120, 183, 228, 0.25);
-  outline-offset: 2px;
-}
-.form-field input[aria-invalid="true"],
-.form-field textarea[aria-invalid="true"] {
-  border-color: var(--amber);
-}
-.field-error {
-  margin: 0;
-  color: var(--amber-soft);
-  font-size: 12px;
-}
-.form-notice {
-  min-height: 18px;
-  margin: 0;
-  color: var(--blue-soft);
-  font-size: 13px;
-  line-height: 1.45;
 }
 .works-grid {
   display: grid;
@@ -1537,13 +1468,9 @@ h1 em {
   .service-layout > *,
   .history-editorial > *,
   .faq-layout > *,
-  .quote-layout > * {
-    min-width: 0;
-  }
   .service-layout,
   .history-editorial,
-  .faq-layout,
-  .quote-layout {
+  .faq-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
@@ -1553,9 +1480,6 @@ h1 em {
   .recommendation > div:not(.recommendation-icon) {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-  .quote-form {
-    min-width: 0;
   }
   .hero-photo-caption {
     flex-direction: column;
@@ -1675,7 +1599,6 @@ h1 em {
     padding: 28px 20px 22px;
     border-radius: 20px 20px 14px 14px;
   }
-  .quote-form,
   .work-modal-panel {
     padding: 24px 20px;
   }
@@ -1752,9 +1675,6 @@ h1 em {
   }
   .service-list {
     grid-template-columns: 1fr;
-  }
-  .quote-layout h2 {
-    font-size: clamp(36px, 10vw, 48px);
   }
   .work-card {
     min-height: 128px;

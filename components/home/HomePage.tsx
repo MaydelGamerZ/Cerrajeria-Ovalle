@@ -1,7 +1,6 @@
 "use client";
 
 import CompletedWorksSection from "@/components/home/CompletedWorksSection";
-import QuoteForm from "@/components/home/QuoteForm";
 import { businesses } from "@/data/businesses";
 import { faqs } from "@/data/faq";
 import { historySection, historyTimeline } from "@/data/history";
@@ -597,7 +596,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <QuoteForm />
       <CompletedWorksSection />
 
       <section id="historia" className="section history-section">
