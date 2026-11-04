@@ -1,5 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/source-serif-4/opsz.css";
 import "./globals.css";
 import { businesses } from "@/data/businesses";
 import { faqs } from "@/data/faq";
@@ -18,7 +20,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#050608",
+  themeColor: "#102029",
 };
 
 export const metadata: Metadata = {

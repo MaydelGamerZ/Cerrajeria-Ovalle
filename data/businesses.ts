@@ -18,6 +18,9 @@ export const businesses: Business[] = [
     ],
     mapsUrl:
       "https://www.google.com/maps/search/?api=1&query=Av.+Francisco+Solis+numero+07%2C+colonia+Francisco+Villa%2C+82127%2C+Mazatlan%2C+Sinaloa%2C+Mexico",
+    directionsUrl:
+      "https://www.google.com/maps/dir/?api=1&destination=Av.+Francisco+Solis+07%2C+Francisco+Villa%2C+82127+Mazatlan%2C+Sinaloa%2C+Mexico",
+    coordinates: { lat: 23.25205, lng: -106.43478 },
     accent: "blue",
     images: {
       storefront: "/images/business/automotive-storefront.avif",

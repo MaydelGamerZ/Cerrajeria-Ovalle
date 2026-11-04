@@ -1,1009 +1,780 @@
 "use client";
 
-import CompletedWorksSection from "@/components/home/CompletedWorksSection";
+import KeyCut from "@/components/home/KeyCut";
 import { businesses } from "@/data/businesses";
+import { completedWorks } from "@/data/completedWorks";
 import { faqs } from "@/data/faq";
 import { historySection, historyTimeline } from "@/data/history";
 import { automotiveServices } from "@/data/services";
-import type { BusinessId } from "@/types/business";
+import { dayNames, situations, weeklyHours } from "@/data/situations";
+import { type OpenStatus, getOpenStatus } from "@/lib/openStatus";
 import {
-  ArrowRight,
+  Battery,
   CarFront,
   Check,
-  ChevronDown,
   Clock3,
+  Cpu,
   KeyRound,
-  LockKeyhole,
+  LockKeyholeOpen,
   MapPin,
   Menu,
+  Navigation,
   Phone,
-  ShieldCheck,
+  Plus,
+  RadioTower,
   Wrench,
   X,
 } from "lucide-react";
-import Image, { type ImageProps } from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  MotionConfig,
+  type Variants,
+  motion,
+  useScroll,
+  useSpring,
+} from "motion/react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 
-const phoneHref = (phone: string) => `tel:${phone.replaceAll(" ", "")}`;
-const businessById = (id: BusinessId) =>
-  businesses.find((business) => business.id === id) ?? businesses[0];
+const ShopMap = dynamic(() => import("@/components/home/ShopMap"), {
+  ssr: false,
+  loading: () => <div className="shop-map-skeleton">Cargando mapa…</div>,
+});
 
-const selectorOptions = ["Automóvil", "Chip", "Control", "Presencia"] as const;
-const HEADER_SCROLL_THRESHOLD = 12;
+const business = businesses[0];
+const EASE_OUT = [0.2, 0.8, 0.2, 1] as const;
+const phoneHref = (phone: string) => `tel:+52${phone.replaceAll(" ", "")}`;
 
-const sectionNavigation = [
+const navigation = [
   ["Servicios", "servicios"],
-  ["Nuestra historia", "historia"],
-  ["Ubicación", "ubicaciones"],
-  ["Preguntas", "faq"],
-  ["Redes sociales", "redes-sociales"],
+  ["Historia", "historia"],
+  ["Ubicación", "ubicacion"],
+  ["Preguntas", "preguntas"],
 ] as const;
 
-function SectionHeading({
-  eyebrow,
-  title,
-  children,
-}: { eyebrow: string; title: string; children?: React.ReactNode }) {
+const serviceGroups = [
+  {
+    title: "Aperturas",
+    icon: LockKeyholeOpen,
+    items: automotiveServices.slice(0, 2),
+  },
+  {
+    title: "Llaves",
+    icon: KeyRound,
+    items: [
+      automotiveServices[2],
+      automotiveServices[3],
+      automotiveServices[8],
+      automotiveServices[10],
+    ],
+  },
+  {
+    title: "Chips y controles",
+    icon: Cpu,
+    items: [
+      automotiveServices[4],
+      automotiveServices[5],
+      automotiveServices[6],
+      automotiveServices[7],
+      automotiveServices[9],
+    ],
+  },
+];
+
+const workIcons = [KeyRound, RadioTower, Cpu, CarFront, Wrench, Battery];
+
+const hoursLabel = (day: number) => {
+  const hours = weeklyHours[day];
+  if (!hours) return "Cerrado";
+  const fmt = (m: number) => {
+    const h = Math.floor(m / 60);
+    return `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? "a. m." : "p. m."}`;
+  };
+  return `${fmt(hours.open)} a ${fmt(hours.close)}`;
+};
+
+function useOpenStatus() {
+  const [status, setStatus] = useState<OpenStatus | null>(null);
+  useEffect(() => {
+    const update = () => setStatus(getOpenStatus());
+    update();
+    const id = window.setInterval(update, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return status;
+}
+
+function StatusPill({ status }: { status: OpenStatus | null }) {
   return (
-    <div className="section-heading">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
-      {children && <p className="section-lead">{children}</p>}
+    <span
+      className="status-pill"
+      data-open={status ? String(status.open) : "unknown"}
+    >
+      <span className="status-dot" aria-hidden="true" />
+      {status ? status.message : "Consultando horario…"}
+    </span>
+  );
+}
+
+function SituationPicker() {
+  const [selectedId, setSelectedId] = useState(situations[0].id);
+  const selected = situations.find((s) => s.id === selectedId) ?? situations[0];
+
+  return (
+    <div className="picker">
+      <div className="picker-options" role="tablist" aria-label="Situaciones">
+        {situations.map((situation) => {
+          const active = situation.id === selectedId;
+          return (
+            <button
+              key={situation.id}
+              type="button"
+              role="tab"
+              id={`tab-${situation.id}`}
+              aria-selected={active}
+              aria-controls="situation-panel"
+              className="picker-option"
+              data-active={active}
+              onClick={() => setSelectedId(situation.id)}
+            >
+              {active && (
+                <motion.span
+                  layoutId="picker-highlight"
+                  className="picker-highlight"
+                  transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                />
+              )}
+              <span className="picker-option-label">{situation.label}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div
+        className="picker-panel"
+        id="situation-panel"
+        role="tabpanel"
+        aria-labelledby={`tab-${selected.id}`}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={selected.id}
+            className="picker-panel-inner"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -24 }}
+            transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            <h3>{selected.title}</h3>
+            <p className="picker-advice">{selected.advice}</p>
+            <div className="picker-columns">
+              <div>
+                <h4>Lo que hacemos</h4>
+                <ul className="tick-list">
+                  {selected.services.map((service) => (
+                    <li key={service}>
+                      <Check size={16} aria-hidden="true" />
+                      {service}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4>Ten a la mano</h4>
+                <ul className="tick-list tick-list-muted">
+                  {selected.bring.map((item) => (
+                    <li key={item}>
+                      <Plus size={16} aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <a className="btn btn-brass" href={phoneHref(business.phone)}>
+              <Phone size={18} aria-hidden="true" /> Llamar y confirmar
+            </a>
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
 
-function ResilientImage({
-  fallbackSrc,
-  onError,
-  src,
-  ...props
-}: ImageProps & { fallbackSrc: string }) {
-  const [imageSrc, setImageSrc] = useState<ImageProps["src"]>(src);
-
-  useEffect(() => {
-    setImageSrc(src);
-  }, [src]);
+function Timeline() {
+  const ref = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 75%", "end 55%"],
+  });
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   return (
-    <Image
-      {...props}
-      src={imageSrc}
-      onError={(event) => {
-        if (imageSrc !== fallbackSrc) setImageSrc(fallbackSrc);
-        onError?.(event);
-      }}
-    />
+    <ol className="timeline" ref={ref}>
+      <span className="timeline-rail" aria-hidden="true">
+        <motion.span
+          className="timeline-rail-fill"
+          style={{ scaleY: progress }}
+        />
+      </span>
+      {historyTimeline.map((item) => (
+        <li className="timeline-item" key={item.period}>
+          <span className="timeline-notch" aria-hidden="true" />
+          <p className="timeline-period">{item.period}</p>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
 
-function PhoneLinks({
-  business,
-}: { business: ReturnType<typeof businessById> }) {
+function Faq() {
+  const [open, setOpen] = useState<number | null>(0);
   return (
-    <div className="phone-links">
-      <a href={phoneHref(business.phone)}>
-        <Phone size={16} aria-hidden="true" /> {business.phone}
-      </a>
-      <a href={phoneHref(business.alternatePhone)}>
-        <Phone size={16} aria-hidden="true" /> {business.alternatePhone}
-      </a>
+    <div className="faq-list">
+      {faqs.map((faq, index) => {
+        const isOpen = open === index;
+        return (
+          <div className="faq-item" key={faq.question} data-open={isOpen}>
+            <h3>
+              <button
+                type="button"
+                id={`faq-q-${index}`}
+                aria-expanded={isOpen}
+                aria-controls={`faq-a-${index}`}
+                onClick={() => setOpen(isOpen ? null : index)}
+              >
+                <span>{faq.question}</span>
+                <motion.span
+                  className="faq-icon"
+                  animate={{ rotate: isOpen ? 45 : 0 }}
+                  transition={{ duration: 0.2 }}
+                  aria-hidden="true"
+                >
+                  <Plus size={20} />
+                </motion.span>
+              </button>
+            </h3>
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.section
+                  id={`faq-a-${index}`}
+                  aria-labelledby={`faq-q-${index}`}
+                  className="faq-answer"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+                >
+                  <p>{faq.answer}</p>
+                </motion.section>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 export default function HomePage() {
-  const headerRef = useRef<HTMLElement>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [selectedNeed, setSelectedNeed] =
-    useState<(typeof selectorOptions)[number]>("Automóvil");
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [phonePanel, setPhonePanel] = useState(false);
-  const [phoneDialogFallbackOpen, setPhoneDialogFallbackOpen] = useState(false);
-  const phoneDialogRef = useRef<HTMLDialogElement>(null);
-  const phoneCloseButtonRef = useRef<HTMLButtonElement>(null);
-  const phoneTriggerRef = useRef<HTMLButtonElement>(null);
-  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
-  const mobileNavRef = useRef<HTMLElement>(null);
-  const phoneFocusRestoredRef = useRef(false);
-  const closeMobileMenu = useCallback(() => {
-    setMobileOpen(false);
-    mobileMenuButtonRef.current?.focus();
-  }, []);
+  const status = useOpenStatus();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const scrollToSection = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>, sectionId: string) => {
-      event.preventDefault();
-      document.getElementById(sectionId)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    },
-    [],
-  );
-
-  const restorePhoneTriggerFocus = useCallback(() => {
-    if (phoneFocusRestoredRef.current) return;
-
-    phoneFocusRestoredRef.current = true;
-    const trigger = phoneTriggerRef.current;
-
-    if (trigger?.isConnected && !trigger.disabled) trigger.focus();
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    const dialog = phoneDialogRef.current;
-
-    if (!dialog) return;
-
-    if (phonePanel) {
-      if (!dialog.open && dialog.isConnected) {
-        try {
-          dialog.showModal();
-        } catch {
-          setPhoneDialogFallbackOpen(true);
-        }
-      }
-      if (!dialog.open) setPhoneDialogFallbackOpen(true);
-      return;
-    }
-
-    setPhoneDialogFallbackOpen(false);
-    if (dialog.open) {
-      try {
-        dialog.close();
-      } catch {
-        // The React state and data attribute still hide the fallback dialog.
-      }
-    }
-  }, [phonePanel]);
-
-  useEffect(() => {
-    if (
-      phonePanel &&
-      (phoneDialogFallbackOpen || phoneDialogRef.current?.open)
-    ) {
-      phoneCloseButtonRef.current?.focus();
-    }
-  }, [phonePanel, phoneDialogFallbackOpen]);
-
-  useEffect(() => {
-    const dialog = phoneDialogRef.current;
-    const isFallbackOpen =
-      phonePanel && phoneDialogFallbackOpen && dialog && !dialog.open;
-
-    if (!isFallbackOpen) return;
-
-    const focusableSelector =
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const focusableInDialog = () =>
-      Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector));
-    const backgroundElements = Array.from(
-      dialog.parentElement?.children ?? [],
-    ).filter(
-      (element): element is HTMLElement =>
-        element instanceof HTMLElement && element !== dialog,
-    );
-    const supportsInert = "inert" in HTMLElement.prototype;
-    const originalInert = new Map<HTMLElement, boolean>();
-    const fallbackTabIndexes = new Map<HTMLElement, string | null>();
-    const fallbackAriaHidden = new Map<HTMLElement, string | null>();
-
-    for (const element of backgroundElements) {
-      if (supportsInert) {
-        const inertElement = element as HTMLElement & { inert: boolean };
-        originalInert.set(element, inertElement.inert);
-        inertElement.inert = true;
-      } else {
-        fallbackAriaHidden.set(element, element.getAttribute("aria-hidden"));
-        element.setAttribute("aria-hidden", "true");
-        for (const focusable of element.querySelectorAll<HTMLElement>(
-          focusableSelector,
-        )) {
-          fallbackTabIndexes.set(focusable, focusable.getAttribute("tabindex"));
-          focusable.setAttribute("tabindex", "-1");
-        }
-      }
-    }
-
-    const containFocus = () => {
-      const active = document.activeElement;
-      if (active && dialog.contains(active)) return;
-      focusableInDialog()[0]?.focus();
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
     };
-    const containTab = (event: KeyboardEvent) => {
-      if (event.key !== "Tab") return;
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
-      const focusable = focusableInDialog();
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
-
-      if (!first || !last) return;
-      if (event.shiftKey && (active === first || !dialog.contains(active))) {
-        event.preventDefault();
-        last.focus();
-      } else if (
-        !event.shiftKey &&
-        (active === last || !dialog.contains(active))
-      ) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("focusin", containFocus, true);
-    document.addEventListener("keydown", containTab, true);
-
-    return () => {
-      document.removeEventListener("focusin", containFocus, true);
-      document.removeEventListener("keydown", containTab, true);
-
-      if (supportsInert) {
-        for (const [element, inert] of originalInert) {
-          (element as HTMLElement & { inert: boolean }).inert = inert;
-        }
-      } else {
-        for (const element of backgroundElements) {
-          const ariaHidden = fallbackAriaHidden.get(element);
-          if (ariaHidden === null || ariaHidden === undefined) {
-            element.removeAttribute("aria-hidden");
-          } else {
-            element.setAttribute("aria-hidden", ariaHidden);
-          }
-        }
-        for (const [focusable, tabIndex] of fallbackTabIndexes) {
-          if (tabIndex === null) focusable.removeAttribute("tabindex");
-          else focusable.setAttribute("tabindex", tabIndex);
-        }
-      }
-
-      restorePhoneTriggerFocus();
-    };
-  }, [phonePanel, phoneDialogFallbackOpen, restorePhoneTriggerFocus]);
-
-  useEffect(() => {
-    let focusFrame: number | undefined;
-
-    if (mobileOpen) {
-      focusFrame = requestAnimationFrame(() => {
-        mobileNavRef.current
-          ?.querySelector<HTMLButtonElement>("button:not([disabled])")
-          ?.focus();
-      });
-    }
-
-    const closeForDesktop = () => {
-      if (window.matchMedia("(min-width: 821px)").matches && mobileOpen) {
-        closeMobileMenu();
-      }
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && mobileOpen) {
-        event.preventDefault();
-        closeMobileMenu();
-      }
-    };
-
-    window.addEventListener("resize", closeForDesktop);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      if (focusFrame !== undefined) cancelAnimationFrame(focusFrame);
-      window.removeEventListener("resize", closeForDesktop);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [closeMobileMenu, mobileOpen]);
-
-  useEffect(() => {
-    const header = headerRef.current;
-
-    if (!header) return;
-
-    let frame: number | undefined;
-    let scrolled = false;
-
-    const updateHeaderState = () => {
-      frame = undefined;
-      const nextScrolled = window.scrollY > HEADER_SCROLL_THRESHOLD;
-
-      if (nextScrolled === scrolled) return;
-
-      scrolled = nextScrolled;
-      header.dataset.scrolled = nextScrolled ? "true" : "false";
-    };
-    const scheduleHeaderStateUpdate = () => {
-      if (frame !== undefined) return;
-      frame = requestAnimationFrame(updateHeaderState);
-    };
-
-    scrolled = window.scrollY > HEADER_SCROLL_THRESHOLD;
-    header.dataset.scrolled = scrolled ? "true" : "false";
-    window.addEventListener("scroll", scheduleHeaderStateUpdate, {
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener("scroll", scheduleHeaderStateUpdate);
-      if (frame !== undefined) cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  const openPhonePanel = (trigger: HTMLButtonElement) => {
-    phoneTriggerRef.current = trigger;
-    phoneFocusRestoredRef.current = false;
-    setPhonePanel(true);
+  const heroLine: Variants = {
+    hidden: { opacity: 0, y: 28 },
+    show: (i: number) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        delay: 0.15 + i * 0.1,
+        duration: 0.6,
+        ease: EASE_OUT,
+      },
+    }),
   };
-
-  const closePhonePanel = () => {
-    const dialog = phoneDialogRef.current;
-
-    if (dialog?.open) {
-      dialog.close();
-    } else {
-      restorePhoneTriggerFocus();
-    }
-    setPhoneDialogFallbackOpen(false);
-    setPhonePanel(false);
-  };
-  const automotiveBusiness = businessById("automotive");
-  const serviceGroups = automotiveServices;
 
   return (
-    <main>
-      <header ref={headerRef} className="site-header" data-scrolled="false">
-        <div className="container header-inner">
-          <button
-            type="button"
+    <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#contenido">
+        Saltar al contenido
+      </a>
+      <header className="site-header" data-scrolled={scrolled || menuOpen}>
+        <div className="wrap header-row">
+          <a
+            href="#inicio"
             className="brand"
             aria-label="Cerrajería Ovalle, inicio"
-            onClick={(event) => scrollToSection(event, "inicio")}
           >
-            <ResilientImage
-              className="brand-logo"
+            <Image
               src="/images/logo/logo-cerrajeria-ovalle.png"
-              alt="Cerrajería Ovalle Automotriz Mazatlán"
-              width={150}
-              height={58}
-              sizes="(max-width: 800px) 115px, 150px"
+              alt=""
+              width={132}
+              height={75}
               priority
-              fallbackSrc="/images/logo/logo-cerrajeria-ovalle.png"
+              className="brand-logo"
             />
-          </button>
-          <nav className="desktop-nav" aria-label="Navegación principal">
-            {sectionNavigation.map(([label, sectionId]) => (
-              <button
-                type="button"
-                key={sectionId}
-                onClick={(event) => scrollToSection(event, sectionId)}
-              >
+          </a>
+          <nav className="nav-desktop" aria-label="Principal">
+            {navigation.map(([label, id]) => (
+              <a key={id} href={`#${id}`}>
                 {label}
-              </button>
+              </a>
             ))}
-            <button
-              type="button"
-              className="nav-call"
-              onClick={(event) => scrollToSection(event, "contacto")}
-            >
-              <Phone size={16} /> Contacto
-            </button>
           </nav>
+          <a
+            className="btn btn-brass btn-compact header-call"
+            href={phoneHref(business.phone)}
+          >
+            <Phone size={16} aria-hidden="true" />
+            <span>{business.phone}</span>
+          </a>
           <button
             type="button"
-            className="icon-button mobile-menu-button"
-            ref={mobileMenuButtonRef}
-            aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation"
-            onClick={() =>
-              mobileOpen ? closeMobileMenu() : setMobileOpen(true)
-            }
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="menu-mobile"
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            onClick={() => setMenuOpen((v) => !v)}
           >
-            {mobileOpen ? <X /> : <Menu />}
+            {menuOpen ? <X /> : <Menu />}
           </button>
         </div>
-        {mobileOpen && (
-          <nav
-            ref={mobileNavRef}
-            id="mobile-navigation"
-            className="mobile-nav container"
-            aria-label="Navegación móvil"
-          >
-            {[...sectionNavigation, ["Contacto", "contacto"]].map(
-              ([label, sectionId]) => (
-                <button
-                  type="button"
-                  key={sectionId}
-                  onClick={(event) => {
-                    scrollToSection(event, sectionId);
-                    closeMobileMenu();
-                  }}
-                >
-                  {label}
-                  <ArrowRight size={16} />
-                </button>
-              ),
-            )}
-          </nav>
-        )}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.nav
+              id="menu-mobile"
+              className="nav-mobile"
+              aria-label="Menú"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <div className="wrap">
+                {[...navigation, ["Contacto", "contacto"] as const].map(
+                  ([label, id]) => (
+                    <a
+                      key={id}
+                      href={`#${id}`}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {label}
+                    </a>
+                  ),
+                )}
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
-      <section id="inicio" className="hero">
-        <div className="hero-grid" />
-        <div className="container hero-content">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              Mazatlán · establecimiento fundado en 1980
-            </p>
-            <h1>
-              Más de cinco décadas <em>abriendo caminos.</em>
-            </h1>
-            <p className="hero-text">
-              Una historia de trabajo iniciada por José Ovalle Durán y una
-              experiencia que hoy continúa en soluciones de cerrajería
-              automotriz en Mazatlán.
-            </p>
-            <div className="hero-actions">
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={(event) => scrollToSection(event, "selector")}
+      <main id="contenido">
+        <section id="inicio" className="hero">
+          <div className="wrap hero-grid">
+            <div className="hero-copy">
+              <motion.p
+                className="hero-kicker"
+                variants={heroLine}
+                initial="hidden"
+                animate="show"
+                custom={0}
               >
-                Ver servicios <ArrowRight size={18} />
-              </button>
-              <button
-                type="button"
-                className="button button-ghost"
-                onClick={(event) => scrollToSection(event, "historia")}
+                Cerrajería automotriz en Mazatlán
+              </motion.p>
+              <motion.h1
+                variants={heroLine}
+                initial="hidden"
+                animate="show"
+                custom={1}
               >
-                Conocer nuestra historia
-              </button>
-            </div>
-          </div>
-          <div className="hero-card">
-            <div className="hero-photo-frame">
-              <ResilientImage
-                className="hero-photo"
-                src={automotiveBusiness.images.storefront}
-                alt={automotiveBusiness.images.storefrontAlt}
-                fill
-                sizes="(max-width: 800px) 100vw, 390px"
-                priority
-                fallbackSrc="/images/business/automotive-storefront.webp"
-              />
-              <div className="hero-photo-caption">
-                <span>Av. Francisco Solís número 07</span>
-                <span>
-                  Colonia Francisco Villa · C.P. 82127 · Mazatlán, Sinaloa
+                Llaves para tu carro, cortadas aquí desde 1980.
+              </motion.h1>
+              <motion.p
+                className="hero-lead"
+                variants={heroLine}
+                initial="hidden"
+                animate="show"
+                custom={2}
+              >
+                Abrimos vehículos, fabricamos y duplicamos llaves, y programamos
+                chips y controles. Un oficio que empezó José Ovalle Durán y hoy
+                sigue en la colonia Francisco Villa.
+              </motion.p>
+              <motion.div
+                className="hero-actions"
+                variants={heroLine}
+                initial="hidden"
+                animate="show"
+                custom={3}
+              >
+                <a
+                  className="btn btn-brass btn-large"
+                  href={phoneHref(business.phone)}
+                >
+                  <Phone size={19} aria-hidden="true" /> Llamar al{" "}
+                  {business.phone}
+                </a>
+                <a className="btn btn-outline btn-large" href="#ubicacion">
+                  <MapPin size={19} aria-hidden="true" /> Ver ubicación
+                </a>
+              </motion.div>
+              <motion.div
+                className="hero-status"
+                variants={heroLine}
+                initial="hidden"
+                animate="show"
+                custom={4}
+              >
+                <StatusPill status={status} />
+                <span className="hero-address">
+                  Av. Francisco Solís 07, Francisco Villa
                 </span>
-              </div>
+              </motion.div>
             </div>
-            <div className="hero-card-top">
-              <span>TRADICIÓN Y TECNOLOGÍA</span>
-              <LockKeyhole size={24} />
+            <div className="hero-art">
+              <KeyCut />
             </div>
-            <div className="hero-card-key">
-              <KeyRound size={190} strokeWidth={0.55} />
-            </div>
-            <p>Llaves · chips · controles · vehículos</p>
-            <div className="hero-card-line" />
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="trust-strip">
-        <div className="container trust-grid">
-          <span>
-            <ShieldCheck size={18} /> Más de 50 años de experiencia en el oficio
-          </span>
-          <span>
-            <Wrench size={18} /> Atención y disponibilidad por confirmar
-          </span>
-          <span>
-            <MapPin size={18} /> {automotiveBusiness.address}
-          </span>
-        </div>
-      </section>
-
-      <section id="selector" className="section selector-section">
-        <div className="container">
-          <SectionHeading
-            eyebrow="¿Qué necesita tu vehículo?"
-            title="Encuentra la solución adecuada para volver a la ruta."
-          >
-            Elige el tipo de servicio y comunícate con nosotros para confirmar
-            disponibilidad según la marca, el modelo y el año de tu vehículo.
-          </SectionHeading>
-          <div className="need-selector">
-            {selectorOptions.map((label) => (
-              <button
-                type="button"
-                key={label}
-                className={`need-chip ${selectedNeed === label ? "active" : ""}`}
-                onClick={() => setSelectedNeed(label)}
-                aria-pressed={selectedNeed === label}
-              >
-                <CarFront size={18} />
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="recommendation">
-            <div className="recommendation-icon">
-              <CarFront />
-            </div>
-            <div>
-              <p className="eyebrow">
-                Servicio relacionado con: {selectedNeed.toLowerCase()}
+        <section
+          className="section section-steel"
+          aria-labelledby="picker-title"
+        >
+          <div className="wrap">
+            <div className="section-head">
+              <h2 id="picker-title">¿Qué le pasó a tu llave?</h2>
+              <p>
+                Elige lo más parecido a tu caso y te decimos qué hacemos y qué
+                datos tener a la mano cuando llames.
               </p>
-              <h3>{automotiveBusiness.name}</h3>
-              <p>{automotiveBusiness.name}</p>
-              <p>{automotiveBusiness.address}</p>
             </div>
-            <a
-              className="button button-small"
-              href={phoneHref(automotiveBusiness.phone)}
-            >
-              Llamar <Phone size={16} />
-            </a>
+            <SituationPicker />
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="servicios" className="section dark-section automotive">
-        <div className="container">
-          <SectionHeading
-            eyebrow="Cerrajería automotriz"
-            title="Experiencia tradicional con tecnología actual."
-          >
-            Atención especializada en llaves automotrices, chips, controles,
-            aperturas y sistemas de acceso para vehículos en Mazatlán.
-          </SectionHeading>
-          <div className="service-layout" id="business-panel" role="tabpanel">
-            <div>
-              <p className="service-kicker">SERVICIOS PARA VEHÍCULOS</p>
-              <h3>{automotiveBusiness.description}</h3>
-              <button
-                type="button"
-                className="text-link"
-                onClick={(event) => scrollToSection(event, "contacto")}
-              >
-                Consultar disponibilidad <ArrowRight size={16} />
-              </button>
-              <div className="service-visual-frame service-visual-frame-automotive">
-                <ResilientImage
-                  className="service-visual"
-                  src={automotiveBusiness.images.service}
-                  alt={automotiveBusiness.images.serviceAlt}
+        <section
+          id="servicios"
+          className="section"
+          aria-labelledby="servicios-title"
+        >
+          <div className="wrap services-grid">
+            <div className="services-intro">
+              <h2 id="servicios-title">Servicios para tu vehículo</h2>
+              <p>{business.description}</p>
+              <div className="services-photo">
+                <Image
+                  src={business.images.service}
+                  alt={business.images.serviceAlt}
                   fill
-                  sizes="(max-width: 800px) 100vw, 360px"
-                  fallbackSrc="/images/business/automotive-key.webp"
+                  sizes="(max-width: 900px) 100vw, 40vw"
                 />
               </div>
+              <p className="fine-print">
+                La compatibilidad depende de la marca, el modelo y el año.
+                Confírmala por teléfono antes de venir.
+              </p>
             </div>
-            <ul className="service-list">
-              {serviceGroups.map((service) => (
-                <li key={service}>
-                  <Check size={17} />
-                  {service}
-                </li>
+            <div className="services-groups">
+              {serviceGroups.map((group) => (
+                <div className="service-group" key={group.title}>
+                  <div className="service-group-head">
+                    <span className="service-icon">
+                      <group.icon size={22} aria-hidden="true" />
+                    </span>
+                    <h3>{group.title}</h3>
+                  </div>
+                  <ul className="tick-list">
+                    {group.items.map((item) => (
+                      <li key={item}>
+                        <Check size={16} aria-hidden="true" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
+            </div>
+          </div>
+          <div className="wrap works">
+            <h3 className="works-title">Lo que más nos piden</h3>
+            <ul className="works-list">
+              {completedWorks.map((work, index) => {
+                const Icon = workIcons[index % workIcons.length];
+                return (
+                  <li key={work.title} className="work">
+                    <Icon size={22} aria-hidden="true" />
+                    <div>
+                      <strong>{work.title}</strong>
+                      <span>{work.description}</span>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </div>
-          <p className="small-note">
-            La disponibilidad y compatibilidad de cada servicio deben
-            confirmarse por teléfono.
-          </p>
-        </div>
-      </section>
+        </section>
 
-      <CompletedWorksSection />
-
-      <section id="historia" className="section history-section">
-        <div className="container history-editorial">
-          <div className="history-manifest">
-            <div className="history-manifest-copy">
-              <p className="eyebrow">{historySection.eyebrow}</p>
-              <h2>{historySection.title}</h2>
-              <p className="section-lead">{historySection.lead}</p>
-            </div>
-            <div className="history-key-mark" aria-hidden="true">
-              <KeyRound size={150} strokeWidth={0.55} />
-            </div>
-          </div>
-          <article
-            className="founder-card"
-            aria-label={`${historySection.founder.name}, ${historySection.founder.role}`}
-          >
-            <div className="founder-photo-frame">
-              <ResilientImage
-                className="founder-photo"
-                src={historySection.founder.image}
-                alt={historySection.founder.imageAlt}
-                fill
-                sizes="(max-width: 800px) 100vw, 30vw"
-                fallbackSrc="/images/business/founder-jose-ovalle.webp"
-              />
-            </div>
-            <div className="founder-identity">
-              <span className="founder-card-label">FUNDADOR</span>
-              <strong>{historySection.founder.name}</strong>
-              <span>{historySection.founder.role}</span>
-            </div>
-            <KeyRound
-              className="founder-key-mark"
-              size={96}
-              strokeWidth={0.55}
-              aria-hidden="true"
-            />
-          </article>
-          <div className="history-milestones" aria-label="Hitos de la historia">
-            {historyTimeline.map((item, index) => (
-              <article className="milestone-card" key={item.period}>
-                <span className="milestone-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <p className="timeline-period">{item.period}</p>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section continuity-section">
-        <div className="container continuity-card">
-          <div className="continuity-symbol">
-            <KeyRound size={28} />
-          </div>
-          <div>
-            <p className="eyebrow">
-              Del oficio tradicional a la tecnología automotriz
-            </p>
-            <h2>La experiencia permanece, aunque las llaves hayan cambiado.</h2>
-            <p>{historySection.continuity}</p>
-            <div className="continuity-grid">
-              <article className="continuity-specialty">
-                <CarFront size={22} aria-hidden="true" />
-                <div>
-                  <h3>Especialización actual</h3>
-                  <p>
-                    Llaves automotrices, chips, controles, aperturas y sistemas
-                    de acceso vehicular.
-                  </p>
+        <section
+          id="historia"
+          className="section section-ink"
+          aria-labelledby="historia-title"
+        >
+          <div className="wrap history-grid">
+            <div className="history-intro">
+              <h2 id="historia-title">{historySection.title}</h2>
+              <p className="history-lead">{historySection.lead}</p>
+              <figure className="founder">
+                <div className="founder-photo">
+                  <Image
+                    src={historySection.founder.image}
+                    alt={historySection.founder.imageAlt}
+                    fill
+                    sizes="(max-width: 900px) 80vw, 340px"
+                  />
                 </div>
-              </article>
+                <figcaption>
+                  <strong>{historySection.founder.name}</strong>
+                  <span>{historySection.founder.role}</span>
+                </figcaption>
+              </figure>
             </div>
-            <p className="small-note">
-              No existe una fecha pública confirmada para el inicio exacto de la
-              especialización automotriz.
-            </p>
+            <div>
+              <Timeline />
+              <p className="history-continuity">{historySection.continuity}</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="section process-section">
-        <div className="container">
-          <SectionHeading
-            eyebrow="Antes de visitarnos"
-            title="Ayúdanos a identificar la solución correcta."
-          >
-            Comparte algunos datos de tu vehículo para orientarte mejor antes de
-            acudir.
-          </SectionHeading>
-          <div className="process-grid">
-            {[
-              [
-                "01",
-                "Identifica el caso",
-                "Llave, control, chip, presencia o apertura de vehículo.",
-              ],
-              [
-                "02",
-                "Describe tu vehículo",
-                "Marca, modelo y año ayudan a confirmar la solución adecuada.",
-              ],
-              [
-                "03",
-                "Confirma por teléfono",
-                "Horarios, disponibilidad y condiciones pueden variar.",
-              ],
-            ].map(([number, title, text]) => (
-              <div className="process-card" key={number}>
-                <span>{number}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-            ))}
+        <section
+          className="section section-steel"
+          aria-labelledby="pasos-title"
+        >
+          <div className="wrap">
+            <div className="section-head">
+              <h2 id="pasos-title">Antes de venir</h2>
+              <p>
+                Tres pasos para que lleguemos a la solución correcta a la
+                primera.
+              </p>
+            </div>
+            <ol className="steps">
+              {[
+                [
+                  "Identifica el caso",
+                  "Llave, control, chip, presencia o apertura del vehículo.",
+                ],
+                [
+                  "Ten los datos del vehículo",
+                  "Marca, modelo y año nos ayudan a confirmar la solución.",
+                ],
+                [
+                  "Llámanos",
+                  "Confirmamos disponibilidad y horario antes de que vengas.",
+                ],
+              ].map(([title, text], index) => (
+                <li className="step" key={title}>
+                  <span className="step-number" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="ubicaciones" className="section locations-section">
-        <div className="container">
-          <SectionHeading eyebrow="Ubicación" title="Visítanos en Mazatlán.">
-            Consulta la ubicación en Google Maps y confirma el horario por
-            teléfono antes de acudir.
-          </SectionHeading>
-          <div className="locations-grid">
-            {businesses.map((business) => (
-              <article
-                className={`location-card ${business.accent}`}
-                key={business.id}
-              >
-                <div
-                  className={`location-photo-frame location-photo-frame-${business.id}`}
-                >
-                  <ResilientImage
-                    className="location-photo"
+        <section
+          id="ubicacion"
+          className="section"
+          aria-labelledby="ubicacion-title"
+        >
+          <div className="wrap">
+            <div className="section-head">
+              <h2 id="ubicacion-title">Visítanos en la Francisco Villa</h2>
+              <p>{business.address}</p>
+            </div>
+            <div className="location-grid">
+              <ShopMap
+                shop={business.coordinates}
+                name={business.name}
+                address={business.address}
+                directionsUrl={business.directionsUrl}
+              />
+              <aside className="location-card" aria-label="Horario y contacto">
+                <div className="storefront">
+                  <Image
                     src={business.images.storefront}
                     alt={business.images.storefrontAlt}
                     fill
-                    sizes="(max-width: 800px) 100vw, 50vw"
-                    fallbackSrc="/images/business/automotive-storefront.webp"
+                    sizes="(max-width: 900px) 100vw, 380px"
                   />
                 </div>
-                <div className="location-card-heading">
-                  <span className="location-icon">
-                    <CarFront />
-                  </span>
-                  <span className="location-label">{business.shortName}</span>
-                </div>
-                <h3>{business.name}</h3>
-                <div className="location-detail">
-                  <MapPin size={18} />
-                  <span>{business.address}</span>
-                </div>
-                <div className="location-detail">
-                  <Clock3 size={18} />
-                  <span>
-                    {business.hours.map((hour) => (
-                      <span key={hour}>{hour}</span>
-                    ))}
-                  </span>
-                </div>
-                <PhoneLinks business={business} />
-                <a
-                  className="map-link"
-                  href={business.mapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Ver en Google Maps <ArrowRight size={16} />
-                </a>
-                <p className="small-note">
-                  La atención y disponibilidad deben confirmarse por teléfono.
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="faq" className="section faq-section">
-        <div className="container faq-layout">
-          <SectionHeading
-            eyebrow="Preguntas frecuentes"
-            title="Respuestas claras antes de visitarnos."
-          >
-            Consulta información útil sobre servicios, horarios y ubicación.
-          </SectionHeading>
-          <div className="faq-list">
-            {faqs.map((faq, index) => (
-              <div className="faq-item" key={faq.question}>
-                <button
-                  type="button"
-                  className="faq-question"
-                  id={`faq-question-${index}`}
-                  aria-expanded={openFaq === index}
-                  aria-controls={`faq-answer-${index}`}
-                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                >
-                  <span>{faq.question}</span>
-                  <ChevronDown
-                    size={19}
-                    className={openFaq === index ? "rotate" : ""}
-                  />
-                </button>
-                {openFaq === index && (
-                  <section
-                    className="faq-answer"
-                    id={`faq-answer-${index}`}
-                    aria-labelledby={`faq-question-${index}`}
+                <div className="location-body">
+                  <div className="location-hours-head">
+                    <Clock3 size={18} aria-hidden="true" />
+                    <h3>Horario</h3>
+                  </div>
+                  <StatusPill status={status} />
+                  <table className="hours">
+                    <caption className="sr-only">Horario semanal</caption>
+                    <tbody>
+                      {[1, 2, 3, 4, 5, 6, 0].map((day) => (
+                        <tr key={day} data-today={status?.weekday === day}>
+                          <th scope="row">{dayNames[day]}</th>
+                          <td>{hoursLabel(day)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="location-phones">
+                    <a href={phoneHref(business.phone)}>
+                      <Phone size={16} aria-hidden="true" /> {business.phone}
+                    </a>
+                    <a href={phoneHref(business.alternatePhone)}>
+                      <Phone size={16} aria-hidden="true" />{" "}
+                      {business.alternatePhone}
+                    </a>
+                  </div>
+                  <a
+                    className="text-link"
+                    href={business.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    <p>{faq.answer}</p>
-                  </section>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="contacto" className="contact-section">
-        <div className="container">
-          <div className="contact-heading">
-            <div>
-              <p className="eyebrow">Contacto</p>
-              <h2>Comunícate con nosotros.</h2>
+                    Abrir en Google Maps
+                  </a>
+                </div>
+              </aside>
             </div>
-            <p>
-              Comunícate para confirmar disponibilidad según la marca, el modelo
-              y el año de tu vehículo.
-            </p>
           </div>
-          <div className="contact-grid">
-            {businesses.map((business) => (
-              <div className="contact-card" key={business.id}>
-                <p className="service-kicker">{business.shortName}</p>
-                <h3>{business.name}</h3>
-                <PhoneLinks business={business} />
-                <a
-                  className="button button-primary full-button"
-                  href={phoneHref(business.phone)}
-                >
-                  Llamar a la cerrajería <Phone size={17} />
-                </a>
-              </div>
-            ))}
+        </section>
+
+        <section
+          id="preguntas"
+          className="section section-steel"
+          aria-labelledby="faq-title"
+        >
+          <div className="wrap faq-grid">
+            <div className="section-head">
+              <h2 id="faq-title">Preguntas frecuentes</h2>
+              <p>
+                Si tu duda no está aquí, llámanos: contestamos en horario de
+                atención.
+              </p>
+            </div>
+            <Faq />
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section
+          id="contacto"
+          className="contact"
+          aria-labelledby="contacto-title"
+        >
+          <div className="wrap contact-grid">
+            <div>
+              <h2 id="contacto-title">Llámanos y dinos qué carro es.</h2>
+              <p>
+                Con la marca, el modelo y el año te confirmamos si tenemos la
+                solución y cuándo puedes venir.
+              </p>
+            </div>
+            <div className="contact-phones">
+              <a href={phoneHref(business.phone)} className="contact-phone">
+                <Phone size={26} aria-hidden="true" />
+                <span>{business.phone}</span>
+              </a>
+              <a
+                href={phoneHref(business.alternatePhone)}
+                className="contact-phone"
+              >
+                <Phone size={26} aria-hidden="true" />
+                <span>{business.alternatePhone}</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <footer className="site-footer">
-        <div className="container footer-inner">
-          <button
-            type="button"
-            className="brand"
-            onClick={(event) => scrollToSection(event, "inicio")}
-          >
-            <ResilientImage
-              className="brand-logo"
-              src="/images/logo/logo-cerrajeria-ovalle.png"
-              alt="Cerrajería Ovalle Automotriz Mazatlán"
-              width={180}
-              height={75}
-              sizes="180px"
-              fallbackSrc="/images/logo/logo-cerrajeria-ovalle.png"
-            />
-          </button>
-          <p>Cerrajería Ovalle Automotriz Mazatlán.</p>
-          <p>Mazatlán, Sinaloa · Establecimiento fundado en 1980</p>
+        <div className="wrap footer-row">
+          <Image
+            src="/images/logo/logo-cerrajeria-ovalle.png"
+            alt="Cerrajería Ovalle Automotriz Mazatlán"
+            width={150}
+            height={86}
+            className="footer-logo"
+          />
+          <div className="footer-text">
+            <p>Cerrajería Ovalle Automotriz Mazatlán. Fundada en 1980.</p>
+            <p>{business.address}</p>
+          </div>
           <nav
             id="redes-sociales"
             className="footer-social"
-            aria-labelledby="footer-social-title"
+            aria-label="Redes sociales"
           >
-            <h2 id="footer-social-title">Redes sociales</h2>
-            <div className="footer-social-links">
-              <a
-                href="https://www.tiktok.com/@cerrajeriaovalle?_r=1&_t=ZS-98bhKBvHvSy"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok de Cerrajería Ovalle"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M16.6 5.8a4.7 4.7 0 0 0 2.8 1v2.7a7.4 7.4 0 0 1-2.8-.6v5.8a5.3 5.3 0 1 1-4.6-5.2v2.8a2.5 2.5 0 1 0 1.8 2.4V3h2.8v2.8Z" />
-                </svg>
-                <span>TikTok</span>
-              </a>
-              <a
-                href="https://www.facebook.com/share/1GHxq9U5rx/?mibextid=wwXIfr"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook de Cerrajería Ovalle"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.2-1.4 1.4-1.4h1.5V5.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2h-2.5V14h2.5v7h3Z" />
-                </svg>
-                <span>Facebook</span>
-              </a>
-            </div>
+            <a
+              href="https://www.tiktok.com/@cerrajeriaovalle?_r=1&_t=ZS-98bhKBvHvSy"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M16.6 5.8a4.7 4.7 0 0 0 2.8 1v2.7a7.4 7.4 0 0 1-2.8-.6v5.8a5.3 5.3 0 1 1-4.6-5.2v2.8a2.5 2.5 0 1 0 1.8 2.4V3h2.8v2.8Z" />
+              </svg>
+              TikTok
+            </a>
+            <a
+              href="https://www.facebook.com/share/1GHxq9U5rx/?mibextid=wwXIfr"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.2-1.4 1.4-1.4h1.5V5.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2h-2.5V14h2.5v7h3Z" />
+              </svg>
+              Facebook
+            </a>
           </nav>
-          <button
-            type="button"
-            onClick={(event) => scrollToSection(event, "inicio")}
-          >
-            Volver arriba <ArrowRight size={15} />
-          </button>
         </div>
       </footer>
-      <div className="mobile-bottom-bar">
-        <button
-          type="button"
-          onClick={(event) => scrollToSection(event, "ubicaciones")}
+
+      <div className="mobile-bar">
+        <a href={phoneHref(business.phone)} className="mobile-bar-call">
+          <Phone size={18} aria-hidden="true" /> Llamar
+        </a>
+        <a
+          href={business.directionsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          <MapPin size={17} /> Ubicación
-        </button>
-        <button
-          type="button"
-          onClick={(event) => openPhonePanel(event.currentTarget)}
-        >
-          <Phone size={17} /> Llamar
-        </button>
+          <Navigation size={18} aria-hidden="true" /> Cómo llegar
+        </a>
       </div>
-      <dialog
-        ref={phoneDialogRef}
-        className="modal-backdrop"
-        aria-modal="true"
-        aria-labelledby="phone-panel-title"
-        onCancel={(event) => {
-          event.preventDefault();
-          closePhonePanel();
-        }}
-        onClose={() => {
-          setPhoneDialogFallbackOpen(false);
-          setPhonePanel(false);
-          restorePhoneTriggerFocus();
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) closePhonePanel();
-        }}
-        onKeyDown={(event) => {
-          const dialog = phoneDialogRef.current;
-          const isFallback = phoneDialogFallbackOpen && !dialog?.open;
-
-          if (event.key === "Tab" && isFallback && dialog) {
-            const focusable = Array.from(
-              dialog.querySelectorAll<HTMLElement>(
-                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-              ),
-            );
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-
-            if (first && last) {
-              const active = document.activeElement;
-              if (
-                event.shiftKey &&
-                (active === first || !dialog.contains(active))
-              ) {
-                event.preventDefault();
-                last.focus();
-              } else if (
-                !event.shiftKey &&
-                (active === last || !dialog.contains(active))
-              ) {
-                event.preventDefault();
-                first.focus();
-              }
-            }
-          }
-
-          if (
-            event.key === "Escape" ||
-            (event.key === "Enter" && event.target === event.currentTarget)
-          ) {
-            event.preventDefault();
-            closePhonePanel();
-          }
-        }}
-        data-phone-open={phonePanel ? "true" : "false"}
-      >
-        <div className="phone-panel" aria-labelledby="phone-panel-title">
-          <button
-            ref={phoneCloseButtonRef}
-            type="button"
-            className="panel-close"
-            onClick={closePhonePanel}
-            aria-label="Cerrar ventana de llamada"
-          >
-            <X />
-          </button>
-          <p className="eyebrow">Cerrajería Ovalle Automotriz</p>
-          <h2 id="phone-panel-title">Comunícate con nosotros</h2>
-          <p className="small-note">
-            Lunes a viernes 9:00 a. m. a 7:00 p. m.; sábados 9:00 a. m. a 5:00
-            p. m.; domingos cerrado.
-          </p>
-          {businesses.map((business) => (
-            <div className="panel-business" key={business.id}>
-              <strong>{business.name}</strong>
-              <PhoneLinks business={business} />
-            </div>
-          ))}
-        </div>
-      </dialog>
-    </main>
+    </MotionConfig>
   );
 }
