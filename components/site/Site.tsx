@@ -17,30 +17,41 @@ import { milestones, reasons, steps } from "@/data/history";
 import { heroServices, services } from "@/data/services";
 import { dayNames, weeklyHours } from "@/data/situations";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Check,
   Clock3,
+  Copy,
+  Cpu,
   Info,
+  KeyRound,
+  Layers,
+  LockKeyholeOpen,
+  type LucideIcon,
   MapPin,
   Menu,
   Navigation,
+  Nfc,
   Phone,
   Plus,
+  RadioTower,
+  RefreshCw,
+  Wrench,
   X,
 } from "lucide-react";
 import {
   AnimatePresence,
   MotionConfig,
   motion,
+  useMotionTemplate,
+  useMotionValue,
   useScroll,
   useSpring,
   useTransform,
 } from "motion/react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 
 const LiveMap = dynamic(() => import("@/components/site/LiveMap"), {
   ssr: false,
@@ -60,7 +71,7 @@ const YEARS_IN_TRADE = new Date().getFullYear() - 1967;
 
 const NAV = [
   ["Servicios", "servicios"],
-  ["Por qué nosotros", "porque"],
+  ["Nosotros", "nosotros"],
   ["Historia", "historia"],
   ["Ubicación", "ubicacion"],
   ["Preguntas", "preguntas"],
@@ -72,6 +83,18 @@ const QUESTIONS = [
   "¿Programar un control?",
   "¿Reparar una llave con chip?",
 ];
+
+const SERVICE_ICONS: Record<string, LucideIcon> = {
+  duplicado: Copy,
+  chip: Cpu,
+  controles: RadioTower,
+  inteligentes: Nfc,
+  "desde-cero": KeyRound,
+  apertura: LockKeyholeOpen,
+  reparacion: Wrench,
+  carcasas: Layers,
+  sincronizacion: RefreshCw,
+};
 
 const SOCIAL = [
   {
@@ -89,8 +112,15 @@ const fmtHour = (minutes: number) => {
   return `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? "a. m." : "p. m."}`;
 };
 
-const useIsoLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+function Wordmark() {
+  return (
+    <span className="wm">
+      <span className="wm-top">Cerrajería</span>
+      <span className="wm-main">OVALLE</span>
+      <span className="wm-sub">Automotriz</span>
+    </span>
+  );
+}
 
 /* ───────────────────────── Header ───────────────────────── */
 
@@ -124,7 +154,7 @@ function Header() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("menu-open", open);
+    document.documentElement.classList.toggle("lock", open);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -139,14 +169,7 @@ function Header() {
             className="hd-logo"
             aria-label="Cerrajería Ovalle Automotriz, inicio"
           >
-            <Image
-              src="/images/logo/logo-cerrajeria-ovalle.png"
-              alt=""
-              width={1010}
-              height={577}
-              priority
-              sizes="96px"
-            />
+            <Wordmark />
           </a>
           <nav className="hd-nav" aria-label="Principal">
             {NAV.map(([label, id]) => (
@@ -168,7 +191,7 @@ function Header() {
             )}
             <a
               href={phoneHref(business.phone)}
-              className="btn btn-ink btn-sm hd-call"
+              className="btn btn-red btn-sm hd-call"
             >
               <Phone size={16} aria-hidden="true" />
               {business.phone}
@@ -192,10 +215,10 @@ function Header() {
           <motion.div
             id="menu"
             className="menu"
-            initial={{ clipPath: "circle(0% at 100% 0%)" }}
-            animate={{ clipPath: "circle(150% at 100% 0%)" }}
-            exit={{ clipPath: "circle(0% at 100% 0%)" }}
-            transition={{ duration: 0.7, ease: EASE }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
           >
             <nav aria-label="Menú móvil">
               {NAV.map(([label, id], index) => (
@@ -203,22 +226,22 @@ function Header() {
                   key={id}
                   href={`#${id}`}
                   onClick={() => setOpen(false)}
-                  initial={{ y: 40, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
+                  initial={{ x: -30, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
                   transition={{
-                    delay: 0.15 + index * 0.06,
-                    duration: 0.6,
+                    delay: 0.08 + index * 0.06,
+                    duration: 0.5,
                     ease: EASE,
                   }}
                 >
-                  <span className="menu-n">0{index + 1}</span>
                   {label}
+                  <ArrowRight size={22} aria-hidden="true" />
                 </motion.a>
               ))}
             </nav>
             <div className="menu-phones">
               {phones.map((phone) => (
-                <a key={phone} href={phoneHref(phone)}>
+                <a key={phone} href={phoneHref(phone)} className="btn btn-red">
                   <Phone size={18} aria-hidden="true" /> {phone}
                 </a>
               ))}
@@ -242,20 +265,18 @@ function RotatingQuestion() {
     return () => window.clearInterval(id);
   }, []);
   return (
-    <p className="hero-q" aria-live="off">
-      <span className="hero-q-in">
-        <AnimatePresence mode="wait">
-          <motion.span
-            key={index}
-            initial={{ y: "100%", opacity: 0 }}
-            animate={{ y: "0%", opacity: 1 }}
-            exit={{ y: "-100%", opacity: 0 }}
-            transition={{ duration: 0.55, ease: EASE }}
-          >
-            {QUESTIONS[index]}
-          </motion.span>
-        </AnimatePresence>
-      </span>
+    <p className="hero-q">
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={index}
+          initial={{ y: 18, opacity: 0, filter: "blur(6px)" }}
+          animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+          exit={{ y: -18, opacity: 0, filter: "blur(6px)" }}
+          transition={{ duration: 0.5, ease: EASE }}
+        >
+          {QUESTIONS[index]}
+        </motion.span>
+      </AnimatePresence>
     </p>
   );
 }
@@ -267,36 +288,50 @@ function Hero() {
     offset: ["start start", "end start"],
   });
   const wide = useMediaQuery("(min-width: 960px)");
-  const fobY = useTransform(scrollYProgress, [0, 1], [0, wide ? 140 : 0]);
-  const fobRotate = useTransform(scrollYProgress, [0, 1], [0, wide ? 18 : 0]);
-  const bigY = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  const fade = useTransform(scrollYProgress, [0, 0.7], [1, wide ? 0 : 1]);
+  const lift = useTransform(scrollYProgress, [0, 1], [0, wide ? -80 : 0]);
+
+  // Red spotlight that follows the pointer.
+  const mx = useMotionValue(50);
+  const my = useMotionValue(40);
+  const glow = useMotionTemplate`radial-gradient(600px circle at ${mx}% ${my}%, rgba(225, 6, 0, 0.22), transparent 60%)`;
+  const onMove = (e: PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    mx.set(((e.clientX - r.left) / r.width) * 100);
+    my.set(((e.clientY - r.top) / r.height) * 100);
+  };
 
   return (
-    <section id="inicio" className="hero" ref={ref}>
-      <div className="hero-grid" aria-hidden="true" />
-      <motion.span className="hero-year" style={{ y: bigY }} aria-hidden="true">
-        1980
-      </motion.span>
-      <div className="wrap hero-in">
+    <section id="inicio" className="hero" ref={ref} onPointerMove={onMove}>
+      <motion.div
+        className="hero-glow"
+        style={{ background: glow }}
+        aria-hidden="true"
+      />
+      <div className="hero-lines" aria-hidden="true" />
+      <motion.div className="wrap hero-in" style={{ opacity: fade, y: lift }}>
         <div className="hero-copy">
           <motion.p
-            className="eyebrow"
+            className="tag"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            <span className="eyebrow-dot" />
-            Tradición, experiencia y tecnología al servicio de tu vehículo
+            <span className="tag-dot" />
+            Mazatlán, Sinaloa · Desde 1980
           </motion.p>
-
           <h1 className="hero-title">
             {["Cerrajería", "automotriz"].map((word, i) => (
               <span className="w-mask" key={word}>
                 <motion.span
-                  className="w-word"
-                  initial={{ y: "110%" }}
+                  className={`w-word ${i === 1 ? "chrome" : ""}`}
+                  initial={{ y: "105%" }}
                   animate={{ y: "0%" }}
-                  transition={{ duration: 1, delay: 0.1 + i * 0.1, ease: EASE }}
+                  transition={{
+                    duration: 1,
+                    delay: 0.1 + i * 0.12,
+                    ease: EASE,
+                  }}
                 >
                   {word}
                 </motion.span>
@@ -304,88 +339,73 @@ function Hero() {
             ))}
             <span className="w-mask">
               <motion.span
-                className="w-word hero-hl"
-                initial={{ y: "110%" }}
+                className="w-word hero-red"
+                initial={{ y: "105%" }}
                 animate={{ y: "0%" }}
-                transition={{ duration: 1, delay: 0.3, ease: EASE }}
+                transition={{ duration: 1, delay: 0.34, ease: EASE }}
               >
-                en Mazatlán
+                en Mazatlán.
               </motion.span>
             </span>
           </h1>
-
           <RotatingQuestion />
-
           <motion.p
             className="hero-lead"
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
           >
-            En <strong>Cerrajería Ovalle Automotriz</strong> ofrecemos
-            soluciones para los sistemas de llaves y acceso de tu vehículo. Una
-            trayectoria en el oficio que comenzó hace más de 50 años, con
-            herramientas y tecnología para los vehículos actuales.
+            Tradición, experiencia y tecnología al servicio de tu vehículo. En
+            Cerrajería Ovalle Automotriz ofrecemos soluciones para los sistemas
+            de llaves y acceso de tu automóvil.
           </motion.p>
-
           <motion.div
             className="hero-cta"
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.62, ease: EASE }}
           >
-            <a href={phoneHref(business.phone)} className="btn btn-ink">
+            <a href={phoneHref(business.phone)} className="btn btn-red">
               <Phone size={18} aria-hidden="true" />
-              Llamar al {business.phone}
+              Llamar ahora
             </a>
-            <a href="#servicios" className="btn btn-line">
+            <a href="#servicios" className="btn btn-ghost">
               Ver servicios
-              <ArrowDown size={18} aria-hidden="true" />
+              <ArrowRight size={18} aria-hidden="true" />
             </a>
           </motion.div>
-          <motion.p
-            className="hero-alt"
+          <motion.div
+            className="hero-phones"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
+            transition={{ delay: 0.85 }}
           >
-            También al{" "}
-            <a href={phoneHref(business.alternatePhone)}>
-              {business.alternatePhone}
-            </a>{" "}
-            · Consulta la disponibilidad para tu vehículo.
-          </motion.p>
+            {phones.map((phone) => (
+              <a key={phone} href={phoneHref(phone)}>
+                {phone}
+              </a>
+            ))}
+          </motion.div>
         </div>
 
         <motion.div
           className="hero-visual"
-          style={{ y: fobY, rotate: fobRotate }}
-          initial={{ opacity: 0, scale: 0.85, rotate: -8 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ duration: 1.2, delay: 0.2, ease: EASE }}
+          initial={{ opacity: 0, scale: 0.8, y: 40 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 1.3, delay: 0.15, ease: EASE }}
         >
           <KeyFob />
         </motion.div>
-      </div>
+      </motion.div>
 
-      <div className="wrap">
-        <ul className="hero-list">
-          {heroServices.map((service, i) => (
-            <motion.li
-              key={service}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.75 + i * 0.05, duration: 0.6, ease: EASE }}
-            >
-              <Check size={15} aria-hidden="true" />
-              {service}
-            </motion.li>
-          ))}
-        </ul>
+      <div className="hero-strip">
+        <Marquee items={heroServices} />
       </div>
     </section>
   );
 }
+
+/* ───────────────────────── Stats ───────────────────────── */
 
 function Stats() {
   const items = [
@@ -401,7 +421,7 @@ function Stats() {
       value: <CountUp to={services.length} />,
       label: "servicios especializados",
     },
-    { value: <CountUp to={2} />, label: "líneas para atenderte" },
+    { value: <CountUp to={2} />, label: "líneas telefónicas" },
   ];
   return (
     <section className="stats" aria-label="Datos de la cerrajería">
@@ -417,232 +437,232 @@ function Stats() {
   );
 }
 
-function Bands() {
+/* ───────────────────────── Services ───────────────────────── */
+
+function ServiceCard({ index, onOpen }: { index: number; onOpen: () => void }) {
+  const service = services[index];
+  const Icon = SERVICE_ICONS[service.id] ?? KeyRound;
+  const mx = useMotionValue(50);
+  const my = useMotionValue(50);
+  const bg = useMotionTemplate`radial-gradient(320px circle at ${mx}% ${my}%, rgba(225, 6, 0, 0.18), transparent 70%)`;
   return (
-    <div className="bands" aria-hidden="true">
-      <Marquee
-        className="band band-mint"
-        items={services.map((s) => s.short)}
-      />
-      <Marquee
-        className="band band-ink"
-        reverse
-        items={[
-          "Mazatlán, Sinaloa",
-          "Desde 1980",
-          "Llaves con chip",
-          "Controles",
-          "Llaves de presencia",
-          "Aperturas",
-        ]}
-      />
-    </div>
+    <Reveal delay={(index % 3) * 0.07} className={`card card-${index}`}>
+      <button
+        type="button"
+        className="card-btn"
+        onClick={onOpen}
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          mx.set(((e.clientX - r.left) / r.width) * 100);
+          my.set(((e.clientY - r.top) / r.height) * 100);
+        }}
+      >
+        <motion.span
+          className="card-glow"
+          style={{ background: bg }}
+          aria-hidden="true"
+        />
+        <span className="card-top">
+          <span className="card-ic">
+            <Icon size={24} aria-hidden="true" />
+          </span>
+          <span className="card-n">{String(index + 1).padStart(2, "0")}</span>
+        </span>
+        <span className="card-t">{service.title}</span>
+        <span className="card-d">{service.tagline}</span>
+        <span className="card-more">
+          Ver detalles <ArrowUpRight size={16} aria-hidden="true" />
+        </span>
+      </button>
+    </Reveal>
   );
 }
 
-/* ───────────────────────── Services ───────────────────────── */
-
-function ServiceDetail({ index }: { index: number }) {
+function ServiceDrawer({
+  index,
+  onClose,
+}: { index: number; onClose: () => void }) {
   const service = services[index];
+  const Icon = SERVICE_ICONS[service.id] ?? KeyRound;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    document.documentElement.classList.add("lock");
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.classList.remove("lock");
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
   return (
-    <div className="sv-detail">
-      <span className="sv-num" aria-hidden="true">
-        {String(index + 1).padStart(2, "0")}
-      </span>
-      <h3>{service.title}</h3>
-      <p className="sv-tag">{service.tagline}</p>
-      {service.body.map((paragraph) => (
-        <p key={paragraph} className="sv-body">
-          {paragraph}
-        </p>
-      ))}
-      {service.items && (
-        <>
-          <p className="sv-lt">{service.listTitle}</p>
-          <ul className="sv-items">
-            {service.items.map((item, i) => (
-              <motion.li
-                key={item}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{
-                  delay: 0.12 + i * 0.05,
-                  duration: 0.45,
-                  ease: EASE,
-                }}
-              >
-                <span className="sv-check">
-                  <Check size={14} aria-hidden="true" />
-                </span>
-                {item}
-              </motion.li>
-            ))}
-          </ul>
-        </>
-      )}
-      {service.note && (
-        <p className="sv-note">
-          <Info size={16} aria-hidden="true" />
-          {service.note}
-        </p>
-      )}
-      <a href={phoneHref(business.phone)} className="btn btn-ink btn-sm">
-        <Phone size={16} aria-hidden="true" />
-        Consultar este servicio
-      </a>
-    </div>
+    <motion.div
+      className="drawer-wrap"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <button
+        type="button"
+        className="drawer-bg"
+        aria-label="Cerrar"
+        onClick={onClose}
+        tabIndex={-1}
+      />
+      <motion.div
+        className="drawer"
+        // biome-ignore lint/a11y/useSemanticElements: animated side panel; a native <dialog> fights the slide-in transition.
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="drawer-title"
+        initial={{ x: "100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "100%" }}
+        transition={{ duration: 0.55, ease: EASE }}
+      >
+        <div className="drawer-head">
+          <span className="card-ic">
+            <Icon size={24} aria-hidden="true" />
+          </span>
+          <span className="drawer-n">
+            Servicio {String(index + 1).padStart(2, "0")} / 09
+          </span>
+          <button
+            ref={closeRef}
+            type="button"
+            className="drawer-x"
+            onClick={onClose}
+            aria-label="Cerrar detalles"
+          >
+            <X size={22} />
+          </button>
+        </div>
+        <h3 id="drawer-title">{service.title}</h3>
+        <p className="drawer-tag">{service.tagline}</p>
+        {service.body.map((p) => (
+          <p key={p} className="drawer-body">
+            {p}
+          </p>
+        ))}
+        {service.items && (
+          <>
+            <p className="label">{service.listTitle}</p>
+            <ul className="drawer-items">
+              {service.items.map((item, i) => (
+                <motion.li
+                  key={item}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    delay: 0.25 + i * 0.06,
+                    duration: 0.45,
+                    ease: EASE,
+                  }}
+                >
+                  <Check size={16} aria-hidden="true" />
+                  {item}
+                </motion.li>
+              ))}
+            </ul>
+          </>
+        )}
+        {service.note && (
+          <p className="note">
+            <Info size={16} aria-hidden="true" />
+            {service.note}
+          </p>
+        )}
+        <div className="drawer-cta">
+          {phones.map((phone) => (
+            <a key={phone} href={phoneHref(phone)} className="btn btn-red">
+              <Phone size={16} aria-hidden="true" />
+              {phone}
+            </a>
+          ))}
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
 function Services() {
-  const [active, setActive] = useState(0);
-  const desktop = useMediaQuery("(min-width: 960px)");
-
+  const [open, setOpen] = useState<number | null>(null);
   return (
-    <section id="servicios" className="sec sv" aria-labelledby="sv-title">
+    <section id="servicios" className="sec" aria-labelledby="sv-title">
       <div className="wrap">
-        <div className="sec-head">
+        <div className="head">
           <Reveal>
-            <p className="kicker">
-              <span>01</span> Nuestros servicios
-            </p>
+            <p className="label">Nuestros servicios</p>
           </Reveal>
           <Words
             id="sv-title"
             className="h2"
             text="Soluciones especializadas en cerrajería automotriz"
           />
-          <Reveal delay={0.15}>
-            <p className="sec-lead">
+          <Reveal delay={0.1}>
+            <p className="lead">
               Te ayudamos a recuperar el acceso a tu vehículo, obtener una nueva
               llave o solucionar problemas con tus controles y sistemas de
-              acceso.
+              acceso. Toca un servicio para ver los detalles.
             </p>
           </Reveal>
         </div>
-
-        <div className="sv-grid">
-          <ul className="sv-list">
-            {services.map((service, index) => {
-              const isActive = active === index;
-              return (
-                <li
-                  key={service.id}
-                  className={isActive ? "is-active" : undefined}
-                >
-                  <button
-                    type="button"
-                    className="sv-btn"
-                    aria-expanded={isActive}
-                    onClick={() =>
-                      setActive((current) =>
-                        !desktop && current === index ? -1 : index,
-                      )
-                    }
-                    onMouseEnter={() => desktop && setActive(index)}
-                  >
-                    <span className="sv-btn-n">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="sv-btn-t">{service.title}</span>
-                    <span className="sv-btn-i" aria-hidden="true">
-                      <ArrowRight size={20} />
-                    </span>
-                    {isActive && (
-                      <motion.span
-                        layoutId="sv-fill"
-                        className="sv-fill"
-                        transition={{
-                          type: "spring",
-                          stiffness: 380,
-                          damping: 36,
-                        }}
-                      />
-                    )}
-                  </button>
-                  {!desktop && (
-                    <AnimatePresence initial={false}>
-                      {isActive && (
-                        <motion.div
-                          className="sv-acc"
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.5, ease: EASE }}
-                        >
-                          <ServiceDetail index={index} />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-
-          {desktop && active >= 0 && (
-            <div className="sv-panel">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={active}
-                  initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -16, filter: "blur(6px)" }}
-                  transition={{ duration: 0.45, ease: EASE }}
-                >
-                  <ServiceDetail index={active} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          )}
+        <div className="cards">
+          {services.map((service, index) => (
+            <ServiceCard
+              key={service.id}
+              index={index}
+              onOpen={() => setOpen(index)}
+            />
+          ))}
         </div>
       </div>
+      <AnimatePresence>
+        {open !== null && (
+          <ServiceDrawer index={open} onClose={() => setOpen(null)} />
+        )}
+      </AnimatePresence>
     </section>
   );
 }
 
-/* ───────────────────────── Why us ───────────────────────── */
+/* ───────────────────────── About / why ───────────────────────── */
 
-function Why() {
+function About() {
   return (
-    <section id="porque" className="sec why" aria-labelledby="why-title">
-      <div className="wrap why-in">
-        <div className="why-side">
-          <Reveal>
-            <p className="kicker kicker-light">
-              <span>02</span> ¿Por qué elegirnos?
-            </p>
-          </Reveal>
-          <Words
-            id="why-title"
-            className="h2"
-            text="Experiencia que evoluciona con la tecnología"
-          />
-          <Reveal delay={0.1} className="why-big">
-            <span className="why-big-n">
-              <CountUp to={YEARS_IN_TRADE} suffix="" duration={2.2} />
+    <section id="nosotros" className="sec about" aria-labelledby="ab-title">
+      <div className="wrap">
+        <div className="about-top">
+          <div>
+            <Reveal>
+              <p className="label">¿Por qué elegirnos?</p>
+            </Reveal>
+            <Words
+              id="ab-title"
+              className="h2"
+              text="Experiencia que evoluciona con la tecnología"
+            />
+          </div>
+          <Reveal delay={0.1} className="about-big">
+            <span className="about-n">
+              <CountUp to={YEARS_IN_TRADE} duration={2.2} />
             </span>
-            <span className="why-big-l">
+            <span className="about-l">
               años desde que comenzó el oficio, en 1967–1968
             </span>
           </Reveal>
         </div>
-        <ol className="why-list">
+        <div className="reasons">
           {reasons.map((reason, i) => (
-            <Reveal
-              as="li"
-              key={reason.title}
-              delay={i * 0.06}
-              className="why-row"
-            >
-              <span className="why-n">{String(i + 1).padStart(2, "0")}</span>
-              <div>
-                <h3>{reason.title}</h3>
-                <p>{reason.text}</p>
-              </div>
+            <Reveal key={reason.title} delay={i * 0.07} className="reason">
+              <span className="reason-n">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{reason.title}</h3>
+              <p>{reason.text}</p>
             </Reveal>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
@@ -651,49 +671,19 @@ function Why() {
 /* ───────────────────────── History ───────────────────────── */
 
 function History() {
-  const desktop = useMediaQuery("(min-width: 960px)");
-  const outerRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLOListElement>(null);
-  const [distance, setDistance] = useState(0);
-
-  useIsoLayoutEffect(() => {
-    if (!desktop) return;
-    const measure = () => {
-      const track = trackRef.current;
-      if (!track) return;
-      setDistance(Math.max(0, track.scrollWidth - window.innerWidth + 64));
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [desktop]);
-
+  const ref = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({
-    target: outerRef,
-    offset: ["start start", "end end"],
+    target: ref,
+    offset: ["start 70%", "end 60%"],
   });
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
-    mass: 0.4,
-  });
-  const x = useTransform(smooth, [0, 1], [0, -distance]);
-  const lineScale = useTransform(smooth, [0, 1], [0.04, 1]);
+  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
 
   return (
-    <section
-      id="historia"
-      ref={outerRef}
-      className={`hist ${desktop ? "is-pinned" : ""}`}
-      style={desktop ? { height: `calc(100vh + ${distance}px)` } : undefined}
-      aria-labelledby="hist-title"
-    >
-      <div className="hist-sticky">
-        <div className="wrap hist-head">
+    <section id="historia" className="sec hist" aria-labelledby="hist-title">
+      <div className="wrap">
+        <div className="head head-center">
           <Reveal>
-            <p className="kicker">
-              <span>03</span> Nuestra historia
-            </p>
+            <p className="label">Nuestra historia</p>
           </Reveal>
           <Words
             id="hist-title"
@@ -701,38 +691,43 @@ function History() {
             text="Una historia de esfuerzo, dedicación y evolución"
           />
         </div>
-        <div className="hist-rail">
-          <motion.span
-            className="hist-line"
-            style={desktop ? { scaleX: lineScale } : undefined}
-            aria-hidden="true"
-          />
-          <motion.ol
-            ref={trackRef}
-            className="hist-track"
-            style={desktop ? { x } : undefined}
-          >
-            {milestones.map((milestone, i) => (
-              <Reveal
-                as="li"
-                key={milestone.title}
-                delay={desktop ? 0 : i * 0.05}
-                className="hist-card"
+        <ol className="tl" ref={ref}>
+          <span className="tl-rail" aria-hidden="true">
+            <motion.span style={{ scaleY: fill }} />
+          </span>
+          {milestones.map((m, i) => (
+            <li
+              key={m.title}
+              className={`tl-item ${i % 2 ? "is-right" : "is-left"}`}
+            >
+              <motion.span
+                className="tl-dot"
+                aria-hidden="true"
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true, margin: "0px 0px -30% 0px" }}
+                transition={{ type: "spring", stiffness: 300, damping: 18 }}
+              />
+              <motion.div
+                className="tl-card"
+                initial={{ opacity: 0, x: i % 2 ? 40 : -40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+                transition={{ duration: 0.8, ease: EASE }}
               >
-                <span className="hist-dot" aria-hidden="true" />
-                <span className="hist-period">{milestone.period}</span>
-                <h3>{milestone.title}</h3>
-                <p>{milestone.text}</p>
-              </Reveal>
-            ))}
-            <li className="hist-quote">
-              <p>
-                Nuestra historia comenzó con una llave. Hoy seguimos trabajando
-                para que cada vehículo encuentre su solución.
-              </p>
+                <span className="tl-period">{m.period}</span>
+                <h3>{m.title}</h3>
+                <p>{m.text}</p>
+              </motion.div>
             </li>
-          </motion.ol>
-        </div>
+          ))}
+        </ol>
+        <Reveal className="quote">
+          <p>
+            “Nuestra historia comenzó con una llave. Hoy seguimos trabajando
+            para que cada vehículo encuentre su solución.”
+          </p>
+        </Reveal>
       </div>
     </section>
   );
@@ -741,21 +736,12 @@ function History() {
 /* ───────────────────────── Steps ───────────────────────── */
 
 function Steps() {
-  const listRef = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: listRef,
-    offset: ["start 75%", "end 55%"],
-  });
-  const fill = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
-
   return (
     <section className="sec steps" aria-labelledby="steps-title">
-      <div className="wrap steps-in">
-        <div className="steps-side">
+      <div className="wrap">
+        <div className="head">
           <Reveal>
-            <p className="kicker">
-              <span>04</span> ¿Perdiste las llaves de tu automóvil?
-            </p>
+            <p className="label">¿Perdiste las llaves de tu automóvil?</p>
           </Reveal>
           <Words
             id="steps-title"
@@ -763,33 +749,33 @@ function Steps() {
             text="Te ayudamos a encontrar una solución"
           />
           <Reveal delay={0.1}>
-            <p className="sec-lead">
+            <p className="lead">
               Si perdiste tus llaves, se dañó tu control o necesitas un
               duplicado, comunícate con nosotros y proporciona la información de
               tu vehículo.
             </p>
           </Reveal>
-          <Reveal delay={0.18} className="steps-phones">
-            {phones.map((phone) => (
-              <a key={phone} href={phoneHref(phone)} className="btn btn-ink">
-                <Phone size={18} aria-hidden="true" />
-                {phone}
-              </a>
-            ))}
-          </Reveal>
         </div>
-        <ol className="steps-list" ref={listRef}>
-          <span className="steps-rail" aria-hidden="true">
-            <motion.span style={{ scaleY: fill }} />
-          </span>
+        <ol className="steps-row">
+          <motion.span
+            className="steps-line"
+            aria-hidden="true"
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, margin: "0px 0px -20% 0px" }}
+            transition={{ duration: 1.6, ease: EASE }}
+          />
           {steps.map((step, i) => (
-            <Reveal as="li" key={step.title} delay={i * 0.05} className="step">
-              <span className="step-n">{i + 1}</span>
-              <div>
-                <p className="step-k">Paso {i + 1}</p>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </div>
+            <Reveal
+              as="li"
+              key={step.title}
+              delay={0.2 + i * 0.15}
+              className="stp"
+            >
+              <span className="stp-n">{i + 1}</span>
+              <p className="stp-k">Paso {i + 1}</p>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
             </Reveal>
           ))}
         </ol>
@@ -808,28 +794,19 @@ function Location() {
   return (
     <section id="ubicacion" className="sec loc" aria-labelledby="loc-title">
       <div className="wrap">
-        <div className="sec-head sec-head-row">
-          <div>
-            <Reveal>
-              <p className="kicker">
-                <span>05</span> Ubicación y contacto
-              </p>
-            </Reveal>
-            <Words
-              id="loc-title"
-              className="h2"
-              text="Visítanos en Mazatlán, Sinaloa"
-            />
-          </div>
-          <Reveal delay={0.1}>
-            <p className="sec-lead">
-              Explora el mapa: acércalo, gíralo, cambia a vista 2D o calcula qué
-              tan lejos estás de nosotros.
-            </p>
+        <div className="head">
+          <Reveal>
+            <p className="label">Ubicación y contacto</p>
           </Reveal>
+          <Words
+            id="loc-title"
+            className="h2"
+            text="Visítanos en Mazatlán, Sinaloa"
+          />
         </div>
-
-        <Reveal y={40} className="loc-map">
+      </div>
+      <div className="loc-stage">
+        <Reveal y={30} className="loc-map">
           <LiveMap
             shop={business.coordinates}
             name="Cerrajería Ovalle Automotriz"
@@ -837,21 +814,64 @@ function Location() {
             directionsUrl={business.directionsUrl}
           />
         </Reveal>
-
-        <div className="loc-grid">
-          <Reveal className="loc-card">
-            <MapPin size={22} aria-hidden="true" className="loc-ic" />
-            <h3>Cerrajería Ovalle Automotriz</h3>
-            <p>
-              Av. Francisco Solís #07, colonia Francisco Villa, C.P. 82127,
-              Mazatlán, Sinaloa, México.
-            </p>
+        <div className="wrap loc-overlay">
+          <Reveal className="loc-panel" y={40}>
+            <div className="loc-row">
+              <MapPin size={20} aria-hidden="true" />
+              <div>
+                <h3>Cerrajería Ovalle Automotriz</h3>
+                <p>
+                  Av. Francisco Solís 07, Francisco Villa, 82127 Mazatlán, Sin.
+                </p>
+              </div>
+            </div>
+            <div className="loc-row">
+              <Phone size={20} aria-hidden="true" />
+              <div className="loc-phones">
+                {phones.map((phone) => (
+                  <a key={phone} href={phoneHref(phone)}>
+                    {phone}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="loc-row">
+              <Clock3 size={20} aria-hidden="true" />
+              <div className="loc-hours-w">
+                {status && (
+                  <p
+                    className={`loc-status ${status.open ? "is-open" : "is-closed"}`}
+                  >
+                    <span className="pill-dot" />
+                    {status.message}
+                  </p>
+                )}
+                <ul className="loc-hours">
+                  {order.map((day) => {
+                    const hours = weeklyHours[day];
+                    return (
+                      <li
+                        key={day}
+                        className={today === day ? "is-today" : undefined}
+                      >
+                        <span>{dayNames[day]}</span>
+                        <span>
+                          {hours
+                            ? `${fmtHour(hours.open)} – ${fmtHour(hours.close)}`
+                            : "Cerrado"}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
             <div className="loc-btns">
               <a
                 href={business.directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-ink btn-sm"
+                className="btn btn-red btn-sm"
               >
                 <Navigation size={16} aria-hidden="true" />
                 Cómo llegar
@@ -860,73 +880,36 @@ function Location() {
                 href={business.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-line btn-sm"
+                className="btn btn-ghost btn-sm"
               >
-                Google Maps
+                Ver en Google Maps
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             </div>
-          </Reveal>
-
-          <Reveal delay={0.06} className="loc-card">
-            <Phone size={22} aria-hidden="true" className="loc-ic" />
-            <h3>Teléfonos</h3>
-            <div className="loc-phones">
-              {phones.map((phone) => (
-                <a key={phone} href={phoneHref(phone)}>
-                  {phone}
-                  <ArrowUpRight size={20} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.12} className="loc-card">
-            <Clock3 size={22} aria-hidden="true" className="loc-ic" />
-            <h3>Horarios de atención</h3>
-            {status && (
-              <p
-                className={`loc-status ${status.open ? "is-open" : "is-closed"}`}
-              >
-                <span className="pill-dot" />
-                {status.message}
-              </p>
-            )}
-            <ul className="loc-hours">
-              {order.map((day) => {
-                const hours = weeklyHours[day];
-                return (
-                  <li
-                    key={day}
-                    className={today === day ? "is-today" : undefined}
-                  >
-                    <span>{dayNames[day]}</span>
-                    <span>
-                      {hours
-                        ? `${fmtHour(hours.open)} – ${fmtHour(hours.close)}`
-                        : "Cerrado"}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
             <p className="loc-small">
               Se recomienda confirmar el horario y la disponibilidad del
               servicio antes de acudir.
             </p>
           </Reveal>
-
-          <Reveal delay={0.18} className="loc-photo">
-            <Image
-              src={business.images.storefront}
-              alt={business.images.storefrontAlt}
-              width={450}
-              height={600}
-              sizes="(max-width: 960px) 100vw, 25vw"
-            />
-            <span>Así luce nuestra fachada</span>
-          </Reveal>
         </div>
+      </div>
+      <div className="wrap">
+        <Reveal className="facade">
+          <Image
+            src={business.images.storefront}
+            alt={business.images.storefrontAlt}
+            width={450}
+            height={600}
+            sizes="(max-width: 760px) 40vw, 220px"
+          />
+          <div>
+            <p className="label">Así nos encuentras</p>
+            <p className="facade-t">
+              Busca la fachada blanca con verde y el letrero de Cerrajería
+              Ovalle sobre la Av. Francisco Solís.
+            </p>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -939,27 +922,11 @@ function Faq() {
   return (
     <section id="preguntas" className="sec faq" aria-labelledby="faq-title">
       <div className="wrap faq-in">
-        <div className="faq-side">
+        <div className="head head-center">
           <Reveal>
-            <p className="kicker">
-              <span>06</span> Preguntas frecuentes
-            </p>
+            <p className="label">Preguntas frecuentes</p>
           </Reveal>
-          <Words
-            id="faq-title"
-            className="h2"
-            text="Lo que más nos preguntan"
-          />
-          <Reveal delay={0.1}>
-            <p className="sec-lead">
-              ¿No encuentras tu respuesta? Llámanos con la marca, modelo y año
-              de tu vehículo.
-            </p>
-            <a href={phoneHref(business.phone)} className="btn btn-ink">
-              <Phone size={18} aria-hidden="true" />
-              {business.phone}
-            </a>
-          </Reveal>
+          <Words id="faq-title" className="h2" text="Resolvemos tus dudas" />
         </div>
         <div className="faq-list">
           {faqs.map((faq, i) => {
@@ -978,13 +945,16 @@ function Faq() {
                     id={`faq-q-${i}`}
                     onClick={() => setOpen(isOpen ? -1 : i)}
                   >
-                    <span>{faq.question}</span>
+                    <span className="faq-n">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="faq-q">{faq.question}</span>
                     <motion.span
                       className="faq-ic"
                       animate={{ rotate: isOpen ? 45 : 0 }}
                       transition={{ duration: 0.35, ease: EASE }}
                     >
-                      <Plus size={20} aria-hidden="true" />
+                      <Plus size={18} aria-hidden="true" />
                     </motion.span>
                   </button>
                 </h3>
@@ -1017,23 +987,10 @@ function Faq() {
 function Closing() {
   return (
     <section id="contacto" className="close" aria-labelledby="close-title">
-      <svg className="close-key" viewBox="0 0 600 260" aria-hidden="true">
-        <motion.path
-          d="M30 130a90 90 0 1 0 180 0a90 90 0 1 0-180 0M90 130a30 30 0 1 0 60 0a30 30 0 1 0-60 0M210 130H570v30h-40v40h-40v-40h-40v28h-40v-28H210"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          initial={{ pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true, margin: "0px 0px -20% 0px" }}
-          transition={{ duration: 2.6, ease: "easeInOut" }}
-        />
-      </svg>
+      <div className="close-bg" aria-hidden="true" />
       <div className="wrap close-in">
         <Reveal>
-          <p className="kicker kicker-light">
+          <p className="label label-light">
             Especialistas en llaves y controles automotrices en Mazatlán
           </p>
         </Reveal>
@@ -1053,16 +1010,15 @@ function Closing() {
           {phones.map((phone, i) => (
             <Reveal key={phone} delay={0.15 + i * 0.08}>
               <a href={phoneHref(phone)} className="close-phone">
+                <Phone aria-hidden="true" />
                 <span>{phone}</span>
-                <ArrowUpRight aria-hidden="true" />
               </a>
             </Reveal>
           ))}
         </div>
         <Reveal delay={0.3}>
           <p className="close-motto">
-            Cerrajería Ovalle Automotriz. Tradición que evoluciona, experiencia
-            que permanece.
+            Tradición que evoluciona, experiencia que permanece.
           </p>
         </Reveal>
       </div>
@@ -1075,21 +1031,15 @@ function Footer() {
     <footer className="ft">
       <div className="wrap ft-in">
         <div className="ft-brand">
-          <Image
-            src="/images/logo/logo-cerrajeria-ovalle.png"
-            alt="Cerrajería Ovalle Automotriz"
-            width={1010}
-            height={577}
-            sizes="160px"
-          />
+          <Wordmark />
           <p>Llámanos y consulta el servicio que necesita tu vehículo.</p>
         </div>
         <div className="ft-col">
           <p className="ft-h">Visítanos</p>
           <p>
-            Av. Francisco Solís #07, col. Francisco Villa
+            Av. Francisco Solís 07, Francisco Villa
             <br />
-            C.P. 82127, Mazatlán, Sinaloa
+            82127 Mazatlán, Sinaloa
           </p>
         </div>
         <div className="ft-col">
@@ -1102,14 +1052,14 @@ function Footer() {
         </div>
         <div className="ft-col">
           <p className="ft-h">Síguenos</p>
-          {SOCIAL.map((social) => (
+          {SOCIAL.map((s) => (
             <a
-              key={social.label}
-              href={social.href}
+              key={s.label}
+              href={s.href}
               target="_blank"
               rel="noopener noreferrer"
             >
-              {social.label}
+              {s.label}
             </a>
           ))}
         </div>
@@ -1125,7 +1075,7 @@ function Footer() {
 function MobileBar() {
   return (
     <div className="mbar">
-      <a href={phoneHref(business.phone)} className="btn btn-ink">
+      <a href={phoneHref(business.phone)} className="btn btn-red">
         <Phone size={18} aria-hidden="true" />
         Llamar
       </a>
@@ -1133,7 +1083,7 @@ function MobileBar() {
         href={business.directionsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="btn btn-mint"
+        className="btn btn-ghost"
       >
         <Navigation size={18} aria-hidden="true" />
         Cómo llegar
@@ -1161,9 +1111,8 @@ export default function Site() {
       <main id="contenido">
         <Hero />
         <Stats />
-        <Bands />
         <Services />
-        <Why />
+        <About />
         <History />
         <Steps />
         <Location />

@@ -8,7 +8,7 @@ export const businesses: Business[] = [
     description:
       "Tradición, experiencia y tecnología al servicio de tu vehículo: llaves, chips, controles, llaves inteligentes y apertura de vehículos en Mazatlán, Sinaloa.",
     address:
-      "Av. Francisco Solís número 07, colonia Francisco Villa, C.P. 82127, Mazatlán, Sinaloa, México",
+      "Av. Francisco Solís 07, Francisco Villa, 82127 Mazatlán, Sin., México",
     phone: "669 121 1298",
     alternatePhone: "669 431 0192",
     hours: [
@@ -17,10 +17,10 @@ export const businesses: Business[] = [
       "Domingos · cerrado",
     ],
     mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Av.+Francisco+Solis+numero+07%2C+colonia+Francisco+Villa%2C+82127%2C+Mazatlan%2C+Sinaloa%2C+Mexico",
+      "https://www.google.com/maps/search/?api=1&query=Cerrajer%C3%ADa+Ovalle+Automotriz+Mazatl%C3%A1n&query_place_id=ChIJq6kfq5hTn4YR90B1Ogwpa1M",
     directionsUrl:
-      "https://www.google.com/maps/dir/?api=1&destination=Av.+Francisco+Solis+07%2C+Francisco+Villa%2C+82127+Mazatlan%2C+Sinaloa%2C+Mexico",
-    coordinates: { lat: 23.25205, lng: -106.43478 },
+      "https://www.google.com/maps/dir/?api=1&destination=Cerrajer%C3%ADa+Ovalle+Automotriz+Mazatl%C3%A1n&destination_place_id=ChIJq6kfq5hTn4YR90B1Ogwpa1M",
+    coordinates: { lat: 23.248333, lng: -106.430812 },
     accent: "blue",
     images: {
       storefront: "/images/business/fachada.webp",

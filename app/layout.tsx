@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
-import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/sora/index.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
 import { businesses } from "@/data/businesses";
@@ -20,7 +20,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f3f5f0",
+  themeColor: "#0d0d0f",
 };
 
 export const metadata: Metadata = {
@@ -107,7 +107,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: siteName,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
 };
 

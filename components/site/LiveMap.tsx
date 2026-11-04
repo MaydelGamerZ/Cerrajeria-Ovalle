@@ -28,17 +28,17 @@ type Props = {
 };
 
 // OpenFreeMap: free OpenStreetMap vector tiles, no API key required.
-const STYLE = "https://tiles.openfreemap.org/styles/positron";
+const STYLE = "https://tiles.openfreemap.org/styles/dark";
 const STYLE_FALLBACK = "https://tiles.openfreemap.org/styles/liberty";
 
 const SHOP_VIEW = { zoom: 16.8, pitch: 60, bearing: -28 };
 
 const PALETTE = {
-  background: "#eef1ea",
-  water: "#bfe6d4",
-  green: "#d6eedd",
-  building: "#d9dce9",
-  buildingTop: "#c4c8dd",
+  background: "#0f1013",
+  water: "#141c24",
+  green: "#13171a",
+  building: "#22242a",
+  buildingTop: "#3a3d46",
 };
 
 function distanceKm(a: LatLng, b: LatLng) {
@@ -53,7 +53,7 @@ function distanceKm(a: LatLng, b: LatLng) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-/** Recolors the neutral Positron style to the site palette. */
+/** Recolors the OpenFreeMap dark style to the site palette. */
 function tintStyle(map: MapLibreMap) {
   const layers = map.getStyle().layers ?? [];
   for (const layer of layers) {
@@ -228,7 +228,7 @@ export default function LiveMap({ shop, name, address, directionsUrl }: Props) {
             source: "lm-route",
             layout: { "line-cap": "round", "line-join": "round" },
             paint: {
-              "line-color": "#141a4f",
+              "line-color": "#ff2a1f",
               "line-width": 3.5,
               "line-dasharray": [0, 2, 2],
             },
