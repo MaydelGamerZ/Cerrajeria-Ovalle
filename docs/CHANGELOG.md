@@ -1,5 +1,10 @@
 # Cambios
 
+## v5.1 — 4 de noviembre de 2026
+
+- Mapa: botón rojo "Ruta desde mi ubicación" (un toque) y "Otra dirección".
+- Ruta en rojo parpadeante con halo y carrito animado que la recorre hasta la cerrajería.
+
 ## v5 — 4 de noviembre de 2026
 
 Punto de recuperación previo: rama `backup/pre-rediseno-v5` (commit `ca6ebbb`, diseño v4).

@@ -76,8 +76,9 @@ const COLORS = {
   green: "#10201b",
   building: "#1d2b33",
   buildingTop: "#2e4452",
-  route: "#06BD92",
-  routeCasing: "#04392c",
+  route: "#ff2a1f",
+  routeGlow: "#ff6a5f",
+  routeCasing: "#5c0d09",
   alt: "#7DA27A",
 };
 
@@ -116,6 +117,55 @@ function shopPin() {
   return el;
 }
 
+/** Small car seen from above, pointing north; rotated to the route bearing. */
+function carElement() {
+  const el = document.createElement("div");
+  el.className = "lm-car";
+  el.innerHTML = `
+    <svg viewBox="0 0 40 64" width="26" height="42" aria-hidden="true">
+      <ellipse cx="20" cy="34" rx="17" ry="29" fill="rgba(0,0,0,.35)"/>
+      <rect x="5" y="4" width="30" height="56" rx="11" fill="#ff2a1f" stroke="#fff" stroke-width="2.5"/>
+      <path d="M10 18 Q20 11 30 18 L28 26 Q20 23 12 26 Z" fill="#1b2430"/>
+      <path d="M12 46 Q20 49 28 46 L29 53 Q20 56 11 53 Z" fill="#1b2430"/>
+      <rect x="12" y="28" width="16" height="15" rx="3" fill="#ff5a4f"/>
+      <circle cx="10" cy="7" r="2.4" fill="#fff6c4"/><circle cx="30" cy="7" r="2.4" fill="#fff6c4"/>
+    </svg>`;
+  return el;
+}
+
+type Track = { coords: [number, number][]; cum: number[]; total: number };
+
+function buildTrack(coords: [number, number][]): Track {
+  const cum = [0];
+  const k = Math.cos((coords[0][1] * Math.PI) / 180);
+  for (let i = 1; i < coords.length; i++) {
+    const dx = (coords[i][0] - coords[i - 1][0]) * k;
+    const dy = coords[i][1] - coords[i - 1][1];
+    cum.push(cum[i - 1] + Math.hypot(dx, dy));
+  }
+  return { coords, cum, total: cum[cum.length - 1] || 1 };
+}
+
+/** Position and bearing (degrees) at fraction t ∈ [0,1] of the route. */
+function pointAt(track: Track, t: number) {
+  const target = t * track.total;
+  let i = 1;
+  while (i < track.cum.length - 1 && track.cum[i] < target) i++;
+  const a = track.coords[i - 1];
+  const b = track.coords[i];
+  const seg = track.cum[i] - track.cum[i - 1] || 1;
+  const f = Math.min(1, Math.max(0, (target - track.cum[i - 1]) / seg));
+  const k = Math.cos((a[1] * Math.PI) / 180);
+  const bearing = (Math.atan2((b[0] - a[0]) * k, b[1] - a[1]) * 180) / Math.PI;
+  return {
+    lngLat: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f] as [
+      number,
+      number,
+    ],
+    bearing,
+  };
+}
+
 function originPin() {
   const el = document.createElement("div");
   el.className = "lm-origin";
@@ -148,6 +198,8 @@ export default function LiveMap({ shop, name, address }: Props) {
   const originRef = useRef<Marker | null>(null);
   const orbitRef = useRef<number | undefined>(undefined);
   const requestRef = useRef<AbortController | null>(null);
+  const carRef = useRef<Marker | null>(null);
+  const animRef = useRef<number | undefined>(undefined);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [is3d, setIs3d] = useState(true);
@@ -163,6 +215,74 @@ export default function LiveMap({ shop, name, address }: Props) {
     if (orbitRef.current) cancelAnimationFrame(orbitRef.current);
     orbitRef.current = undefined;
   }, []);
+
+  const stopRouteAnimation = useCallback(() => {
+    if (animRef.current) cancelAnimationFrame(animRef.current);
+    animRef.current = undefined;
+    carRef.current?.remove();
+    carRef.current = null;
+    const map = mapRef.current;
+    if (map?.getLayer("lm-route")) {
+      map.setPaintProperty("lm-route", "line-opacity", 1);
+      map.setPaintProperty("lm-route-glow", "line-opacity", 0.5);
+    }
+  }, []);
+
+  /**
+   * Red route blinks while a small car drives from the origin to the shop,
+   * pauses at the door and starts again. Without motion (reduced-motion
+   * preference) the car simply waits at the origin and the line stays solid.
+   */
+  const startRouteAnimation = useCallback(
+    async (coords: [number, number][]) => {
+      const map = mapRef.current;
+      if (!map || coords.length < 2) return;
+      stopRouteAnimation();
+      const maplibre = await import("maplibre-gl");
+      const track = buildTrack(coords);
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const start = pointAt(track, 0);
+      carRef.current = new maplibre.Marker({
+        element: carElement(),
+        rotationAlignment: "map",
+        pitchAlignment: "map",
+      })
+        .setLngLat(start.lngLat)
+        .setRotation(start.bearing)
+        .addTo(map);
+      if (reduce) return;
+
+      // ~1.2 s per km, between 6 and 16 s, plus a short stop at the shop.
+      const km = track.total * 111;
+      const drive = Math.min(16000, Math.max(6000, km * 1200));
+      const pause = 1400;
+      const t0 = performance.now() + 1600; // wait for the camera to settle
+      let lastBlink = 0;
+      const step = (now: number) => {
+        const elapsed = now - t0;
+        const cycle = drive + pause;
+        const t = elapsed < 0 ? 0 : Math.min(1, (elapsed % cycle) / drive);
+        const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        const p = pointAt(track, eased);
+        carRef.current?.setLngLat(p.lngLat).setRotation(p.bearing);
+        if (now - lastBlink > 40 && map.getLayer("lm-route")) {
+          const pulse = 0.5 + 0.5 * Math.sin(now / 210);
+          map.setPaintProperty("lm-route", "line-opacity", 0.35 + 0.65 * pulse);
+          map.setPaintProperty(
+            "lm-route-glow",
+            "line-opacity",
+            0.15 + 0.6 * pulse,
+          );
+          lastBlink = now;
+        }
+        animRef.current = requestAnimationFrame(step);
+      };
+      animRef.current = requestAnimationFrame(step);
+    },
+    [stopRouteAnimation],
+  );
 
   /* ───────────── map setup ───────────── */
   useEffect(() => {
@@ -299,11 +419,30 @@ export default function LiveMap({ shop, name, address }: Props) {
           });
           map.addLayer(
             {
+              id: "lm-route-glow",
+              type: "line",
+              source: "lm-route",
+              layout: { "line-cap": "round", "line-join": "round" },
+              paint: {
+                "line-color": COLORS.routeGlow,
+                "line-width": 22,
+                "line-blur": 10,
+                "line-opacity": 0.5,
+              },
+            },
+            labelLayer,
+          );
+          map.addLayer(
+            {
               id: "lm-route-casing",
               type: "line",
               source: "lm-route",
               layout: { "line-cap": "round", "line-join": "round" },
-              paint: { "line-color": COLORS.routeCasing, "line-width": 10 },
+              paint: {
+                "line-color": COLORS.routeCasing,
+                "line-width": 11,
+                "line-opacity": 0.85,
+              },
             },
             labelLayer,
           );
@@ -315,15 +454,7 @@ export default function LiveMap({ shop, name, address }: Props) {
               layout: { "line-cap": "round", "line-join": "round" },
               paint: {
                 "line-width": 6,
-                "line-gradient": [
-                  "interpolate",
-                  ["linear"],
-                  ["line-progress"],
-                  0,
-                  "#7DA27A",
-                  1,
-                  COLORS.route,
-                ],
+                "line-color": COLORS.route,
               },
             },
             labelLayer,
@@ -413,6 +544,7 @@ export default function LiveMap({ shop, name, address }: Props) {
       window.clearTimeout(hintTimer);
       stopOrbit();
       requestRef.current?.abort();
+      if (animRef.current) cancelAnimationFrame(animRef.current);
       mapRef.current?.remove();
       mapRef.current = null;
     };
@@ -471,8 +603,9 @@ export default function LiveMap({ shop, name, address }: Props) {
         duration: 1800,
         maxZoom: 16.5,
       });
+      startRouteAnimation(route.geometry.coordinates);
     },
-    [shop, is3d],
+    [shop, is3d, startRouteAnimation],
   );
 
   const clearRoute = useCallback(() => {
@@ -482,7 +615,8 @@ export default function LiveMap({ shop, name, address }: Props) {
     (map?.getSource("lm-alt") as GeoJSONSource | undefined)?.setData(empty);
     originRef.current?.remove();
     originRef.current = null;
-  }, []);
+    stopRouteAnimation();
+  }, [stopRouteAnimation]);
 
   const requestRoute = useCallback(
     async (origin: LatLng, label: string) => {
@@ -734,10 +868,23 @@ export default function LiveMap({ shop, name, address }: Props) {
       </div>
 
       {phase.kind === "idle" ? (
-        <button type="button" className="lm-go" onClick={openPanel}>
-          <Navigation size={16} aria-hidden="true" />
-          Cómo llegar
-        </button>
+        <div className="lm-go-row">
+          <button
+            type="button"
+            className="lm-go lm-go-me"
+            onClick={() => {
+              stopOrbit();
+              useMyLocation();
+            }}
+          >
+            <LocateFixed size={17} aria-hidden="true" />
+            Ruta desde mi ubicación
+          </button>
+          <button type="button" className="lm-go lm-go-alt" onClick={openPanel}>
+            <Navigation size={16} aria-hidden="true" />
+            Otra dirección
+          </button>
+        </div>
       ) : (
         <section className="lm-panel" aria-label="Cómo llegar a la cerrajería">
           <header className="lm-panel-head">
