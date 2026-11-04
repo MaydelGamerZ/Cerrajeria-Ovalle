@@ -458,7 +458,14 @@ export default function LiveMap({ shop, name, address }: Props) {
       map.fitBounds(bounds, {
         padding: wide
           ? { top: 70, bottom: 70, left: 430, right: 90 }
-          : { top: 60, bottom: 260, left: 40, right: 60 },
+          : {
+              top: 50,
+              bottom: Math.round(
+                (containerRef.current?.clientHeight ?? 600) * 0.55,
+              ),
+              left: 40,
+              right: 64,
+            },
         pitch: is3d ? 40 : 0,
         bearing: 0,
         duration: 1800,
