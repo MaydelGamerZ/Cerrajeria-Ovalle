@@ -23,7 +23,9 @@ Las llamadas pasan por rutas del servidor de Next.js (`app/api/route`, `app/api/
 
 ## Flujo del visitante
 
-Atajo: el botón rojo **"Ruta desde mi ubicación"** (sobre el mapa) pide el permiso de ubicación y traza la ruta en un solo toque. "Otra dirección" abre el panel de búsqueda.
+Atajo: el botón rojo **"Ruta desde mi ubicación"** y el botón ⌖ de los controles del mapa (en rojo mientras no hay ruta) piden el permiso de ubicación y trazan la ruta en un solo toque. Con una ruta activa, ⌖ vuelve a encuadrarla. "Otra dirección" abre el panel de búsqueda.
+
+Sólo se muestra la **ruta más rápida** (menor tiempo entre las que entrega el proveedor). El resultado aparece en una barra compacta en la parte inferior (tiempo, distancia, indicaciones, Google Maps y quitar ruta), de modo que el mapa queda visible completo; las indicaciones se despliegan sólo si se piden.
 
 La ruta se dibuja en **rojo parpadeante** (con halo) y un **carrito** la recorre del origen a la cerrajería, orientado según la calle, se detiene en la puerta y vuelve a empezar (6–16 s según la distancia). Con "reducir movimiento" activado la línea queda fija y el carrito espera en el origen. La animación se detiene al cerrar el panel, cambiar de origen o salir de la página.
 

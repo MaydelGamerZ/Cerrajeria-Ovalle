@@ -9,7 +9,6 @@ import type {
 } from "@/lib/routing/types";
 import {
   Box,
-  ChevronDown,
   Compass,
   CornerUpLeft,
   CornerUpRight,
@@ -588,16 +587,10 @@ export default function LiveMap({ shop, name, address }: Props) {
       bounds.extend([shop.lng, shop.lat]);
       const wide = window.matchMedia("(min-width: 900px)").matches;
       map.fitBounds(bounds, {
+        // Only the compact route bar sits over the map (bottom).
         padding: wide
-          ? { top: 70, bottom: 70, left: 430, right: 90 }
-          : {
-              top: 50,
-              bottom: Math.round(
-                (containerRef.current?.clientHeight ?? 600) * 0.55,
-              ),
-              left: 40,
-              right: 64,
-            },
+          ? { top: 70, bottom: 120, left: 80, right: 90 }
+          : { top: 50, bottom: 120, left: 34, right: 68 },
         pitch: is3d ? 40 : 0,
         bearing: 0,
         duration: 1800,
@@ -637,8 +630,15 @@ export default function LiveMap({ shop, name, address }: Props) {
             data?.error ?? "No fue posible calcular la ruta en este momento.",
           );
         }
-        setPhase({ kind: "route", origin, label, data, selected: 0 });
-        await drawRoute(data, 0, origin);
+        // Only the fastest option is shown; the map stays uncluttered.
+        const routes = data.routes as RouteOption[];
+        const fastest = routes.reduce(
+          (best, r, i) => (r.duration < routes[best].duration ? i : best),
+          0,
+        );
+        const only: RouteResponse = { ...data, routes: [routes[fastest]] };
+        setPhase({ kind: "route", origin, label, data: only, selected: 0 });
+        await drawRoute(only, 0, origin);
       } catch (error) {
         if ((error as Error).name === "AbortError") return;
         clearRoute();
@@ -730,12 +730,6 @@ export default function LiveMap({ shop, name, address }: Props) {
     setSearchError(null);
   };
 
-  const selectRoute = async (index: number) => {
-    if (phase.kind !== "route") return;
-    setPhase({ ...phase, selected: index });
-    await drawRoute(phase.data, index, phase.origin);
-  };
-
   const focusStep = (coords: [number, number]) => {
     mapRef.current?.flyTo({
       center: coords,
@@ -774,12 +768,6 @@ export default function LiveMap({ shop, name, address }: Props) {
 
   const route: RouteOption | null =
     phase.kind === "route" ? phase.data.routes[phase.selected] : null;
-  const externalOrigin =
-    phase.kind === "route" || phase.kind === "routing"
-      ? phase.origin
-      : phase.kind === "error"
-        ? phase.origin
-        : undefined;
 
   return (
     <div className="lm" data-ready={ready}>
@@ -855,19 +843,32 @@ export default function LiveMap({ shop, name, address }: Props) {
         >
           <Store size={18} />
         </button>
-        {route && (
-          <button
-            type="button"
-            onClick={fitRoute}
-            aria-label="Ver la ruta completa"
-            title="Ver la ruta completa"
-          >
+        <button
+          type="button"
+          className={route ? undefined : "lm-ctl-route"}
+          onClick={() => {
+            if (route) fitRoute();
+            else if (phase.kind !== "locating" && phase.kind !== "routing") {
+              stopOrbit();
+              useMyLocation();
+            }
+          }}
+          aria-label={
+            route ? "Ver la ruta completa" : "Trazar ruta desde mi ubicación"
+          }
+          title={
+            route ? "Ver la ruta completa" : "Trazar ruta desde mi ubicación"
+          }
+        >
+          {phase.kind === "locating" || phase.kind === "routing" ? (
+            <LoaderCircle size={18} className="spin" />
+          ) : (
             <Crosshair size={18} />
-          </button>
-        )}
+          )}
+        </button>
       </div>
 
-      {phase.kind === "idle" ? (
+      {phase.kind === "idle" && (
         <div className="lm-go-row">
           <button
             type="button"
@@ -885,8 +886,11 @@ export default function LiveMap({ shop, name, address }: Props) {
             Otra dirección
           </button>
         </div>
-      ) : (
-        <section className="lm-panel" aria-label="Cómo llegar a la cerrajería">
+      )}
+
+      {(phase.kind === "choose" ||
+        (phase.kind === "error" && !phase.origin)) && (
+        <section className="lm-panel" aria-label="Elegir punto de partida">
           <header className="lm-panel-head">
             <span className="lm-panel-k">
               <Navigation size={14} aria-hidden="true" /> Cómo llegar
@@ -895,28 +899,17 @@ export default function LiveMap({ shop, name, address }: Props) {
               type="button"
               className="lm-panel-x"
               onClick={closePanel}
-              aria-label="Cerrar indicaciones"
+              aria-label="Cerrar"
             >
               <X size={18} />
             </button>
           </header>
-
           {(phase.kind === "choose" ||
-            phase.kind === "locating" ||
             (phase.kind === "error" && !phase.origin)) && (
             <div className="lm-choose">
               <p className="lm-panel-t">¿Desde dónde sales?</p>
-              <button
-                type="button"
-                className="lm-opt"
-                onClick={useMyLocation}
-                disabled={phase.kind === "locating"}
-              >
-                {phase.kind === "locating" ? (
-                  <LoaderCircle size={18} className="spin" aria-hidden="true" />
-                ) : (
-                  <LocateFixed size={18} aria-hidden="true" />
-                )}
+              <button type="button" className="lm-opt" onClick={useMyLocation}>
+                <LocateFixed size={18} aria-hidden="true" />
                 <span>
                   <strong>Usar mi ubicación actual</strong>
                   <small>Tu navegador te pedirá permiso.</small>
@@ -968,147 +961,133 @@ export default function LiveMap({ shop, name, address }: Props) {
               )}
             </div>
           )}
+        </section>
+      )}
 
-          {phase.kind === "routing" && (
-            <div className="lm-state" aria-live="polite">
-              <LoaderCircle size={20} className="spin" aria-hidden="true" />
-              Calculando la ruta por calles…
-            </div>
-          )}
+      {(phase.kind === "locating" || phase.kind === "routing") && (
+        <div className="lm-bar is-busy" aria-live="polite">
+          <LoaderCircle size={18} className="spin" aria-hidden="true" />
+          <span className="lm-bar-t">
+            {phase.kind === "locating"
+              ? "Obteniendo tu ubicación…"
+              : "Trazando la ruta más rápida…"}
+          </span>
+          <button
+            type="button"
+            className="lm-bar-ic"
+            onClick={closePanel}
+            aria-label="Cancelar"
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
 
-          {phase.kind === "error" && phase.origin && (
-            <div className="lm-state is-error" role="alert">
-              <p>{phase.message}</p>
-              <div className="lm-row">
-                <button
-                  type="button"
-                  className="lm-btn"
-                  onClick={() =>
-                    phase.origin &&
-                    requestRoute(phase.origin, phase.label ?? "Origen")
-                  }
-                >
-                  <RotateCcw size={15} aria-hidden="true" /> Reintentar
-                </button>
-                <button
-                  type="button"
-                  className="lm-btn is-ghost"
-                  onClick={() => setPhase({ kind: "choose" })}
-                >
-                  Cambiar origen
-                </button>
-              </div>
-            </div>
-          )}
-
-          {route && phase.kind === "route" && (
-            <div className="lm-result" aria-live="polite">
-              <p className="lm-from">
-                <span className="lm-from-dot" aria-hidden="true" />
-                Desde: {phase.label}
-              </p>
-              <div className="lm-stats">
-                <div>
-                  <span className="lm-stat-v">
-                    {fmtDuration(route.duration)}
-                  </span>
-                  <span className="lm-stat-l">tiempo estimado</span>
-                </div>
-                <div>
-                  <span className="lm-stat-v">
-                    {fmtDistance(route.distance)}
-                  </span>
-                  <span className="lm-stat-l">por calles</span>
-                </div>
-              </div>
-              <p className="lm-summary">{route.summary}</p>
-              {phase.data.routes.length > 1 && (
-                <fieldset className="lm-alts">
-                  <legend>Rutas disponibles</legend>
-                  {phase.data.routes.map((alt, i) => (
-                    <button
-                      key={`${alt.distance}-${alt.duration}`}
-                      type="button"
-                      aria-pressed={i === phase.selected}
-                      onClick={() => selectRoute(i)}
-                    >
-                      <strong>{fmtDuration(alt.duration)}</strong>
-                      <span>{fmtDistance(alt.distance)}</span>
-                    </button>
-                  ))}
-                </fieldset>
-              )}
-              <button
-                type="button"
-                className="lm-steps-toggle"
-                aria-expanded={showSteps}
-                aria-controls="lm-steps"
-                onClick={() => setShowSteps((v) => !v)}
-              >
-                <ListOrdered size={16} aria-hidden="true" />
-                {showSteps ? "Ocultar indicaciones" : "Ver indicaciones"}
-                <ChevronDown
-                  size={16}
-                  className={showSteps ? "is-open" : undefined}
-                  aria-hidden="true"
-                />
-              </button>
-              {showSteps && (
-                <ol id="lm-steps" className="lm-steps">
-                  {route.steps
-                    .filter((s) => s.distance > 0 || s.type === "arrive")
-                    .map((step, i) => (
-                      <li key={`${i}-${step.location.join(",")}`}>
-                        <button
-                          type="button"
-                          onClick={() => focusStep(step.location)}
-                        >
-                          <span className="lm-step-ic">
-                            <StepIcon
-                              type={step.type}
-                              modifier={step.modifier}
-                            />
-                          </span>
-                          <span className="lm-step-t">{step.instruction}</span>
-                          {step.distance > 0 && (
-                            <span className="lm-step-d">
-                              {fmtDistance(step.distance)}
-                            </span>
-                          )}
-                        </button>
-                      </li>
-                    ))}
-                </ol>
-              )}
-              <p className="lm-disclaimer">
-                Tiempo estimado sin tráfico en tiempo real.{" "}
-                {phase.data.attribution}
-              </p>
-              <div className="lm-row">
-                <button
-                  type="button"
-                  className="lm-btn is-ghost"
-                  onClick={() => {
-                    clearRoute();
-                    setPhase({ kind: "choose" });
-                  }}
-                >
-                  Cambiar origen
-                </button>
-              </div>
-            </div>
-          )}
-
+      {phase.kind === "error" && phase.origin && (
+        <div className="lm-bar is-error" role="alert">
+          <span className="lm-bar-t">{phase.message}</span>
+          <button
+            type="button"
+            className="lm-bar-ic"
+            onClick={() =>
+              phase.origin &&
+              requestRoute(phase.origin, phase.label ?? "Origen")
+            }
+            aria-label="Reintentar"
+            title="Reintentar"
+          >
+            <RotateCcw size={17} />
+          </button>
           <a
-            className="lm-ext"
-            href={googleDirectionsUrl(externalOrigin)}
+            className="lm-bar-ic"
+            href={googleDirectionsUrl(phase.origin)}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Abrir en Google Maps"
+            title="Abrir en Google Maps"
           >
-            <ExternalLink size={15} aria-hidden="true" />
-            Abrir navegación en Google Maps
+            <ExternalLink size={17} />
           </a>
-        </section>
+          <button
+            type="button"
+            className="lm-bar-ic"
+            onClick={closePanel}
+            aria-label="Cerrar"
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
+
+      {route && phase.kind === "route" && (
+        <>
+          {showSteps && (
+            <ol id="lm-steps" className="lm-steps lm-steps-sheet">
+              {route.steps
+                .filter((s) => s.distance > 0 || s.type === "arrive")
+                .map((step, i) => (
+                  <li key={`${i}-${step.location.join(",")}`}>
+                    <button
+                      type="button"
+                      onClick={() => focusStep(step.location)}
+                    >
+                      <span className="lm-step-ic">
+                        <StepIcon type={step.type} modifier={step.modifier} />
+                      </span>
+                      <span className="lm-step-t">{step.instruction}</span>
+                      {step.distance > 0 && (
+                        <span className="lm-step-d">
+                          {fmtDistance(step.distance)}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+            </ol>
+          )}
+          <div className="lm-bar" aria-live="polite">
+            <span className="lm-bar-dot" aria-hidden="true" />
+            <span className="lm-bar-main">
+              <strong>{fmtDuration(route.duration)}</strong>
+              <span>{fmtDistance(route.distance)} · ruta más rápida</span>
+            </span>
+            <button
+              type="button"
+              className="lm-bar-ic"
+              aria-expanded={showSteps}
+              aria-controls="lm-steps"
+              onClick={() => setShowSteps((v) => !v)}
+              aria-label={
+                showSteps ? "Ocultar indicaciones" : "Ver indicaciones"
+              }
+              title="Indicaciones"
+            >
+              <ListOrdered size={17} />
+            </button>
+            <a
+              className="lm-bar-ic is-go"
+              href={googleDirectionsUrl(phase.origin)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Abrir navegación en Google Maps"
+              title="Abrir en Google Maps"
+            >
+              <ExternalLink size={17} />
+            </a>
+            <button
+              type="button"
+              className="lm-bar-ic"
+              onClick={closePanel}
+              aria-label="Quitar la ruta"
+              title="Quitar la ruta"
+            >
+              <X size={17} />
+            </button>
+          </div>
+          <span className="lm-credit">
+            Sin tráfico en tiempo real · {phase.data.attribution}
+          </span>
+        </>
       )}
     </div>
   );

@@ -1,5 +1,9 @@
 # Cambios
 
+## v5.2 — 4 de noviembre de 2026
+
+- Mapa: sólo la ruta más rápida, barra de resultado compacta (el mapa queda visible completo) y botón ⌖ que traza la ruta desde la ubicación cuando aún no hay una.
+
 ## v5.1 — 4 de noviembre de 2026
 
 - Mapa: botón rojo "Ruta desde mi ubicación" (un toque) y "Otra dirección".
