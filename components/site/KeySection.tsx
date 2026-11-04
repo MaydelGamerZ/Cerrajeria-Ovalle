@@ -73,8 +73,9 @@ export default function KeySection({
             />
             <Reveal delay={0.1}>
               <p className="lead lead-light">
-                Gira la llave y toca sus botones para descubrir lo que hacemos.
-                Es una representación 3D ilustrativa, no un control real.
+                Gira la llave y toca sus botones —incluido el cromado que abre
+                la navaja— para descubrir lo que hacemos. Es una representación
+                3D ilustrativa, no controla ningún vehículo.
               </p>
             </Reveal>
             <div
@@ -95,7 +96,7 @@ export default function KeySection({
                   <span className="chip-n">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  {h.label.replace("Botón ", "")}
+                  {h.short}
                 </button>
               ))}
             </div>
@@ -117,7 +118,8 @@ export default function KeySection({
                 aria-live="polite"
               >
                 <span className="keysec-k">
-                  {current.label} · {String(index + 1).padStart(2, "0")}/04
+                  {current.label} · {String(index + 1).padStart(2, "0")}/
+                  {String(HOTSPOTS.length).padStart(2, "0")}
                 </span>
                 <h3>{current.title}</h3>
                 <p>{current.text}</p>

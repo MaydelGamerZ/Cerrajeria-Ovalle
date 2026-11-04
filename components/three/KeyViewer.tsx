@@ -36,12 +36,13 @@ export default function KeyViewer({
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<{
-    press: (id: HotspotId) => void;
+    press: (id: HotspotId, fromTab?: boolean) => void;
     zoom: (dir: 1 | -1) => void;
     reset: () => void;
   } | null>(null);
   const onPressRef = useRef(onPress);
   onPressRef.current = onPress;
+  const fromCanvas = useRef(false);
   const [mode, setMode] = useState<"pending" | "3d" | "static">("pending");
   const [loaded, setLoaded] = useState(false);
 
@@ -60,17 +61,29 @@ export default function KeyViewer({
         started = true;
         io.disconnect();
         setMode("3d");
-        init(host, MODELS[modelId], {
-          onPress: (id) => onPressRef.current(id),
-          onReady: () => setLoaded(true),
-          onFail: () => setMode("static"),
-        }).then((result) => {
-          if (!result) return;
-          cleanup = result.dispose;
-          apiRef.current = result.api;
+        const idle =
+          window.requestIdleCallback ??
+          ((fn: () => void) => window.setTimeout(fn, 200));
+        idle(() => {
+          if (!hostRef.current) return;
+          init(host, MODELS[modelId], {
+            onPress: (id) => {
+              fromCanvas.current = true;
+              onPressRef.current(id);
+              window.setTimeout(() => {
+                fromCanvas.current = false;
+              }, 60);
+            },
+            onReady: () => setLoaded(true),
+            onFail: () => setMode("static"),
+          }).then((result) => {
+            if (!result) return;
+            cleanup = result.dispose;
+            apiRef.current = result.api;
+          });
         });
       },
-      { rootMargin: "300px 0px" },
+      { rootMargin: "120px 0px" },
     );
     io.observe(host);
     return () => {
@@ -81,7 +94,11 @@ export default function KeyViewer({
   }, [modelId]);
 
   useEffect(() => {
-    if (active) apiRef.current?.press(active);
+    if (fromCanvas.current) {
+      fromCanvas.current = false;
+      return;
+    }
+    if (active) apiRef.current?.press(active, true);
   }, [active]);
 
   return (
@@ -90,10 +107,10 @@ export default function KeyViewer({
         {mode !== "3d" || !loaded ? (
           <div className="kv-poster" aria-hidden={mode === "3d"}>
             <Image
-              src="/images/business/smart-key.webp"
-              alt="Llave inteligente con botones de cerrar, abrir, cajuela y alarma"
-              width={731}
-              height={900}
+              src="/images/business/llave-navaja-3d.webp"
+              alt="Llave tipo navaja con botones de cerrar, cajuela, abrir y alarma"
+              width={300}
+              height={390}
               sizes="(max-width: 900px) 60vw, 28vw"
             />
             {mode === "3d" && <span className="kv-spinner" />}
@@ -176,7 +193,7 @@ async function init(
     scene.environment = envTexture;
 
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-    const baseDistance = 6.2;
+    const baseDistance = 7;
     let distance = baseDistance;
     camera.position.set(0, 0.1, distance);
 
@@ -221,16 +238,20 @@ async function init(
     const pivot = new THREE.Group();
     scene.add(pivot);
 
-    let buttons = new Map<HotspotId, THREE_NS.Mesh>();
+    let buttons = new Map<HotspotId, THREE_NS.Object3D>();
     let ledMaterial: THREE_NS.MeshStandardMaterial | null = null;
+    let setBlade: (open: number) => void = () => {};
     let disposeModel: () => void = () => {};
 
     if (model.kind === "procedural") {
       const { buildProceduralKey } = await import("./proceduralKey");
       const key = buildProceduralKey(THREE);
+      // Tilt like the reference photo: ring bottom-left, blade up-right.
+      key.group.rotation.z = -0.42;
       pivot.add(key.group);
       buttons = key.buttons;
       ledMaterial = key.ledMaterial;
+      setBlade = key.setBlade;
       disposeModel = key.dispose;
     } else {
       const { GLTFLoader } = await import(
@@ -251,7 +272,7 @@ async function init(
           const name = mesh.name.toLowerCase();
           for (const h of HOTSPOTS) {
             if (name.includes(h.id)) {
-              mesh.userData = { id: h.id, baseZ: mesh.position.z };
+              mesh.userData = { id: h.id, baseZ: mesh.position.z, axis: "z" };
               buttons.set(h.id, mesh);
             }
           }
@@ -286,6 +307,9 @@ async function init(
     let disposed = false;
     const pressAnim = new Map<HotspotId, number>();
     let ledGlow = 0;
+    let bladeTarget = 0;
+    let bladeOpen = 0;
+    let bladeVel = 0;
 
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
@@ -310,15 +334,21 @@ async function init(
         -((clientY - rect.top) / rect.height) * 2 + 1,
       );
       raycaster.setFromCamera(ndc, camera);
-      const hit = raycaster.intersectObjects([...buttons.values()], false)[0];
-      return (hit?.object.userData.id as HotspotId | undefined) ?? null;
+      const hit = raycaster.intersectObjects([...buttons.values()], true)[0];
+      let obj: THREE_NS.Object3D | null = hit?.object ?? null;
+      while (obj && !obj.userData.id) obj = obj.parent;
+      return (obj?.userData.id as HotspotId | undefined) ?? null;
     };
 
-    const press = (id: HotspotId) => {
+    const press = (id: HotspotId, fromTab = false) => {
       pressAnim.set(id, performance.now());
       ledGlow = 1;
-      // Turn the key toward the viewer so the pressed button is visible.
-      targetY = -0.2;
+      if (id === "blade") {
+        bladeTarget = fromTab ? 1 : bladeTarget > 0.5 ? 0 : 1;
+      }
+      // Turn the key so the pressed control is visible: the red button
+      // lives on the side, everything else on the front.
+      targetY = id === "panic" ? -0.95 : -0.22;
       targetX = 0.05;
       idle = 0;
     };
@@ -392,7 +422,6 @@ async function init(
       rotY += (targetY + scrollTwist - rotY) * Math.min(1, dt * 5);
       rotX += (targetX - rotX) * Math.min(1, dt * 5);
       pivot.rotation.set(rotX, rotY, reduce ? 0 : Math.sin(now / 1800) * 0.03);
-      pivot.position.y = reduce ? 0 : Math.sin(now / 1400) * 0.06;
 
       distance += (baseDistanceTarget - distance) * Math.min(1, dt * 6);
       camera.position.z = distance;
@@ -401,13 +430,30 @@ async function init(
         const t = (now - start) / 380;
         const button = buttons.get(id);
         if (!button) continue;
-        const depth = t < 1 ? Math.sin(t * Math.PI) * 0.06 : 0;
-        button.position.z = (button.userData.baseZ as number) - depth;
+        const depth = t < 1 ? Math.sin(t * Math.PI) * 0.035 : 0;
+        if (button.userData.axis === "x") {
+          button.position.x = (button.userData.baseX as number) - depth;
+        } else {
+          button.position.z = (button.userData.baseZ as number) - depth;
+        }
         if (t >= 1) pressAnim.delete(id);
       }
+      // Spring for the flip-out blade (slight overshoot, like the real one).
+      if (reduce) {
+        bladeOpen = bladeTarget;
+      } else {
+        bladeVel += (bladeTarget - bladeOpen) * dt * 160;
+        bladeVel *= Math.exp(-dt * 13);
+        bladeOpen += bladeVel * dt;
+      }
+      setBlade(THREE.MathUtils.clamp(bladeOpen, 0, 1.06));
+      // Keep the whole key framed when the blade is out.
+      pivot.position.x = -0.12 * bladeOpen;
+      pivot.position.y =
+        (reduce ? 0 : Math.sin(now / 1400) * 0.05) - 0.42 * bladeOpen;
       if (ledMaterial) {
         ledGlow = Math.max(0, ledGlow - dt * 0.9);
-        ledMaterial.emissiveIntensity = 0.2 + ledGlow * 3;
+        ledMaterial.emissiveIntensity = ledGlow * 4;
       }
       rim.intensity = 18 + ledGlow * 30;
 

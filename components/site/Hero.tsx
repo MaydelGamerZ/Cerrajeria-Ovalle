@@ -44,8 +44,7 @@ export default function Hero() {
       <motion.div
         className="hero-media"
         style={{ y: imgY, scale: imgScale }}
-        initial={{ opacity: 0, scale: 1.18 }}
-        animate={{ opacity: 1 }}
+        initial={{ scale: 1.18 }}
         transition={{ duration: 1.6, ease: EASE }}
       >
         <Image
@@ -71,8 +70,8 @@ export default function Hero() {
       >
         <motion.div
           className="hero-logo"
-          initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          initial={{ y: 24, scale: 0.94 }}
+          animate={{ y: 0, scale: 1 }}
           transition={{ duration: 1, delay: 0.2, ease: EASE }}
         >
           <Logo sizes="(max-width: 700px) 180px, 230px" priority />
