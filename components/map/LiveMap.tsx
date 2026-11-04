@@ -510,6 +510,7 @@ export default function LiveMap({ shop, name, address }: Props) {
       map.once("load", () => {
         if (disposed) return;
         setReady(true);
+        setFailed(false);
         if (reduce) return;
         observer = new IntersectionObserver(
           (entries) => {
@@ -533,7 +534,9 @@ export default function LiveMap({ shop, name, address }: Props) {
       });
 
       window.setTimeout(() => {
-        if (!disposed && !map.loaded()) setFailed(!map.isStyleLoaded());
+        // Only a map whose style never arrived counts as failed; a map that
+        // is merely still loading tiles keeps working.
+        if (!disposed && !map.isStyleLoaded()) setFailed(true);
       }, 12000);
     })().catch(() => setFailed(true));
 
@@ -783,7 +786,7 @@ export default function LiveMap({ shop, name, address }: Props) {
           <span>Cargando mapa…</span>
         </div>
       )}
-      {failed && (
+      {failed && !ready && (
         <a
           className="lm-fallback"
           href={googleDirectionsUrl()}
