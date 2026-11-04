@@ -1,7 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource-variable/source-serif-4/opsz.css";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
 import { businesses } from "@/data/businesses";
 import { faqs } from "@/data/faq";
@@ -20,7 +20,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#071319",
+  themeColor: "#f3f5f0",
 };
 
 export const metadata: Metadata = {
@@ -36,9 +36,10 @@ export const metadata: Metadata = {
   },
   keywords: [
     "cerrajería automotriz Mazatlán",
-    "historia de Cerrajería Ovalle",
+    "duplicado de llaves Mazatlán",
+    "llaves inteligentes",
     "llaves automotrices",
-    "programación de chips",
+    "programación de llaves con chip",
     "controles automotrices",
     "apertura de vehículos",
   ],
@@ -106,7 +107,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: siteName,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
 };
 

@@ -1,37 +1,52 @@
 export const faqs = [
   {
-    question: "¿Qué servicios de cerrajería automotriz ofrecen?",
+    question: "¿Pueden fabricar una llave si perdí todas las que tenía?",
     answer:
-      "Ofrecen aperturas de vehículos, recuperación de llaves, fabricación y duplicado de llaves, programación de chips y controles, llaves de presencia, reparaciones y soluciones por pérdida total, según compatibilidad.",
+      "Sí, ofrecemos soluciones de fabricación de llaves desde cero. Es necesario revisar la marca, modelo, año y sistema de seguridad del vehículo para confirmar la viabilidad.",
   },
   {
-    question: "¿Cuál es el horario de atención?",
+    question: "¿Realizan copias de llaves con chip?",
     answer:
-      "Atienden de lunes a viernes de 9:00 a. m. a 7:00 p. m.; sábados de 9:00 a. m. a 5:00 p. m.; domingos cerrado.",
+      "Sí. Realizamos duplicados y programación de llaves con chip o transponder para vehículos compatibles.",
   },
   {
-    question: "¿Pueden hacer una llave automotriz desde cero?",
+    question: "¿Pueden programar una llave inteligente?",
     answer:
-      "Sí, según la marca, el modelo, el año y la compatibilidad del vehículo. Confirma la disponibilidad por teléfono.",
+      "Contamos con servicios relacionados con llaves inteligentes y de presencia. La disponibilidad depende del sistema utilizado por tu automóvil.",
+  },
+  {
+    question: "¿Pueden reparar mi control en lugar de reemplazarlo?",
+    answer:
+      "Dependiendo de la falla y el estado del control, podemos revisar las opciones de reparación, sustitución de botones o cambio de carcasa.",
+  },
+  {
+    question: "¿Pueden abrir mi automóvil si dejé las llaves adentro?",
+    answer:
+      "Ofrecemos servicios de apertura de vehículos. Comunícate para confirmar disponibilidad, requisitos y condiciones de atención.",
+  },
+  {
+    question: "¿Trabajan con todas las marcas de automóviles?",
+    answer:
+      "La compatibilidad varía según la marca, modelo, año y sistema del vehículo. Te recomendamos consultarnos antes de acudir.",
+  },
+  {
+    question: "¿Necesito llevar mi automóvil para realizar una llave?",
+    answer:
+      "Depende del servicio. Algunos trabajos pueden requerir la presencia del vehículo y otros pueden realizarse a partir de la llave existente. Es importante confirmar los requisitos previamente.",
   },
   {
     question: "¿Tienen servicio a domicilio?",
     answer:
-      "La disponibilidad de atención fuera del local debe confirmarse directamente por teléfono.",
+      "Comunícate directamente para consultar si existe disponibilidad de atención fuera del establecimiento para tu caso y ubicación.",
   },
   {
-    question: "¿Dónde se ubican?",
+    question: "¿Cuánto cuesta una llave automotriz?",
     answer:
-      "En Av. Francisco Solís número 07, colonia Francisco Villa, C.P. 82127, Mazatlán, Sinaloa, México.",
+      "El precio varía según el tipo de llave, la marca y modelo del automóvil, así como la necesidad de programación. Comunícate para solicitar información sobre tu caso.",
   },
   {
-    question: "¿Qué debo proporcionar para confirmar un servicio?",
+    question: "¿Dónde se encuentran ubicados?",
     answer:
-      "Indica el tipo de llave o control, la marca, el modelo y el año de tu vehículo para revisar la solución y disponibilidad.",
-  },
-  {
-    question: "¿Quién fundó Cerrajería Ovalle?",
-    answer:
-      "José Ovalle Durán fundó formalmente Cerrajería Ovalle el 3 de enero de 1980.",
+      "Estamos en avenida Francisco Solís número 07, colonia Francisco Villa, C.P. 82127, Mazatlán, Sinaloa.",
   },
 ];

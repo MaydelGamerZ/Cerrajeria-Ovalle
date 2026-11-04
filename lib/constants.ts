@@ -1,6 +1,6 @@
 export const siteName = "Cerrajería Ovalle Automotriz Mazatlán";
 export const siteDescription =
-  "Una historia de trabajo iniciada por José Ovalle Durán y una experiencia que hoy continúa en soluciones de cerrajería automotriz en Mazatlán.";
+  "Tradición, experiencia y tecnología al servicio de tu vehículo. Cerrajería automotriz en Mazatlán, Sinaloa, desde 1980.";
 const DEFAULT_SITE_URL = "https://www.cerrajeria-ovalle.online";
 
 export function getSiteUrl(configuredUrl = process.env.NEXT_PUBLIC_SITE_URL) {
