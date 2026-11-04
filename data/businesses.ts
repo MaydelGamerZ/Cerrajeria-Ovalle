@@ -8,7 +8,7 @@ export const businesses: Business[] = [
     description:
       "Tradición, experiencia y tecnología al servicio de tu vehículo: llaves, chips, controles, llaves inteligentes y apertura de vehículos en Mazatlán, Sinaloa.",
     address:
-      "Av. Francisco Solís 07, Francisco Villa, 82127 Mazatlán, Sin., México",
+      "Av. Francisco Solís 07, esq. División del Norte, Francisco Villa, 82127 Mazatlán, Sin., México",
     phone: "669 121 1298",
     alternatePhone: "669 431 0192",
     hours: [
@@ -23,8 +23,9 @@ export const businesses: Business[] = [
     coordinates: { lat: 23.248333, lng: -106.430812 },
     accent: "blue",
     images: {
-      storefront: "/images/business/fachada.webp",
-      storefrontAlt: "Fachada de Cerrajería Ovalle Automotriz en Mazatlán",
+      storefront: "/images/business/fachada-principal.webp",
+      storefrontAlt:
+        "Fachada de Cerrajería Ovalle Automotriz en Av. Francisco Solís, Mazatlán, con su muro verde y letreros azules",
       service: "/images/business/smart-key.webp",
       serviceAlt:
         "Llave inteligente con botones de cerrar, abrir, cajuela y alarma",

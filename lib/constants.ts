@@ -31,7 +31,8 @@ export function getSiteUrl(configuredUrl = process.env.NEXT_PUBLIC_SITE_URL) {
 export const SITE_URL = getSiteUrl();
 export const siteLogoUrl = `${SITE_URL}/images/logo/logo-cerrajeria-ovalle.png`;
 export const businessAddress = {
-  streetAddress: "Av. Francisco Solís número 07, colonia Francisco Villa",
+  streetAddress:
+    "Av. Francisco Solís 07, esq. División del Norte, col. Francisco Villa",
   addressLocality: "Mazatlán",
   addressRegion: "Sinaloa",
   postalCode: "82127",

@@ -51,19 +51,19 @@ export const milestones = [
 
 export const steps = [
   {
-    title: "Cuéntanos qué necesitas",
-    text: "Indícanos si buscas una nueva llave, un duplicado, programación, reparación o apertura de tu automóvil.",
+    title: "Selecciona el servicio",
+    text: "Elige si necesitas un duplicado, programación, reparación, apertura o una llave nueva.",
   },
   {
-    title: "Proporciona los datos del vehículo",
-    text: "Compártenos la marca, modelo y año de tu automóvil para revisar las opciones de servicio.",
+    title: "Indica marca, modelo y año",
+    text: "Con esos datos revisamos qué sistema utiliza tu automóvil y qué opciones existen.",
   },
   {
     title: "Consulta la disponibilidad",
-    text: "Te orientaremos sobre el servicio, los requisitos y las opciones de atención para tu caso.",
+    text: "Te orientamos sobre el servicio, los requisitos y si es necesario llevar el vehículo.",
   },
   {
-    title: "Acude a nuestro establecimiento",
-    text: "Una vez confirmada la disponibilidad, podrás visitarnos en nuestra ubicación de Mazatlán.",
+    title: "Coordina la atención",
+    text: "Acordamos el momento para atenderte en nuestro local de Av. Francisco Solís.",
   },
 ];

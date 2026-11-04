@@ -1,7 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
-import "@fontsource-variable/sora/index.css";
-import "@fontsource-variable/jetbrains-mono/wght.css";
+import "@fontsource-variable/manrope/index.css";
 import "./globals.css";
 import { businesses } from "@/data/businesses";
 import { faqs } from "@/data/faq";
@@ -11,23 +10,26 @@ import {
   siteLogoUrl,
   siteName,
 } from "@/lib/constants";
+import { SOCIAL } from "@/lib/contact";
 
 const canonicalUrl = `${SITE_URL}/`;
 const business = businesses[0];
-const seoDescription = `${siteName}: apertura, recuperación, fabricación, duplicado, programación y reparación de llaves y controles automotrices en Mazatlán. Tel. ${business.phone} / ${business.alternatePhone}. Lunes a viernes 9:00 a. m.–7:00 p. m.; sábados 9:00 a. m.–5:00 p. m.; domingos cerrado.`;
+const seoTitle =
+  "Cerrajería Automotriz en Mazatlán | Cerrajería Ovalle Automotriz";
+const seoDescription = `Duplicado de llaves automotrices, programación de llaves con chip y controles, llaves inteligentes, apertura de vehículos y reparación de controles en Mazatlán, Sinaloa. Desde 1980 en Av. Francisco Solís. Tel. ${business.phone}.`;
+const ogImage = `${SITE_URL}/images/business/fachada-principal-og.jpg`;
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0d0d0f",
+  themeColor: "#10315A",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default:
-      "Cerrajería Ovalle Automotriz Mazatlán | Cerrajería Automotriz en Mazatlán",
+    default: seoTitle,
     template: `%s | ${siteName}`,
   },
   description: seoDescription,
@@ -36,29 +38,33 @@ export const metadata: Metadata = {
   },
   keywords: [
     "cerrajería automotriz Mazatlán",
-    "duplicado de llaves Mazatlán",
-    "llaves inteligentes",
-    "llaves automotrices",
-    "programación de llaves con chip",
-    "controles automotrices",
-    "apertura de vehículos",
+    "duplicado de llaves automotrices Mazatlán",
+    "programación de llaves con chip Mazatlán",
+    "llaves inteligentes Mazatlán",
+    "apertura de vehículos Mazatlán",
+    "reparación de controles automotrices Mazatlán",
   ],
   openGraph: {
-    title:
-      "Cerrajería Ovalle Automotriz Mazatlán | Cerrajería Automotriz en Mazatlán",
+    title: seoTitle,
     description: seoDescription,
     type: "website",
     locale: "es_MX",
     siteName,
     url: canonicalUrl,
-    images: [{ url: siteLogoUrl, width: 1010, height: 577, alt: siteName }],
+    images: [
+      {
+        url: ogImage,
+        width: 1200,
+        height: 900,
+        alt: "Fachada de Cerrajería Ovalle Automotriz en Mazatlán",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title:
-      "Cerrajería Ovalle Automotriz Mazatlán | Cerrajería Automotriz en Mazatlán",
+    title: seoTitle,
     description: seoDescription,
-    images: [siteLogoUrl],
+    images: [ogImage],
   },
   icons: {
     icon: [
@@ -118,8 +124,23 @@ const automotiveBusinessJsonLd = {
   name: business.name,
   url: canonicalUrl,
   description: business.description,
-  image: siteLogoUrl,
+  image: [ogImage, siteLogoUrl],
   logo: siteLogoUrl,
+  foundingDate: "1980-01-03",
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: business.coordinates.lat,
+    longitude: business.coordinates.lng,
+  },
+  areaServed: { "@type": "City", name: "Mazatlán" },
+  knowsAbout: [
+    "Duplicado de llaves automotrices",
+    "Programación de llaves con chip",
+    "Programación de controles automotrices",
+    "Llaves inteligentes y de presencia",
+    "Apertura de vehículos",
+    "Reparación de llaves y controles",
+  ],
   address: {
     "@type": "PostalAddress",
     ...businessAddress,
@@ -148,10 +169,7 @@ const automotiveBusinessJsonLd = {
     },
   ],
   hasMap: businesses[0].mapsUrl,
-  sameAs: [
-    "https://www.tiktok.com/@cerrajeriaovalle?_r=1&_t=ZS-98bhKBvHvSy",
-    "https://www.facebook.com/share/1GHxq9U5rx/?mibextid=wwXIfr",
-  ],
+  sameAs: SOCIAL.map((s) => s.href),
 };
 
 const faqPageJsonLd = {
