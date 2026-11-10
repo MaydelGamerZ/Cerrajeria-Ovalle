@@ -131,6 +131,9 @@ function Lightbox({
 export default function Gallery() {
   const [filter, setFilter] = useState<Filter>("todo");
   const [open, setOpen] = useState<number | null>(null);
+  const trackRef = useRef<HTMLUListElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
 
   // Only show filters that actually have photos.
   const filters = galleryCategories.filter((c) =>
@@ -147,6 +150,24 @@ export default function Gallery() {
     [items.length],
   );
   const close = useCallback(() => setOpen(null), []);
+
+  // Mide cuánto queda por recorrer para mostrar u ocultar las flechas.
+  const updateEdges = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 8);
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+  }, []);
+
+  useEffect(() => {
+    updateEdges();
+  }, [updateEdges, items]);
+
+  const scrollByPage = useCallback((direction: 1 | -1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * el.clientWidth * 0.85, behavior: "smooth" });
+  }, []);
 
   return (
     <section id="galeria" className="sec gal" aria-labelledby="gal-title">
@@ -184,7 +205,23 @@ export default function Gallery() {
           </fieldset>
         </div>
 
-        <motion.ul className="gal-grid" layout>
+        <div className="gal-car">
+          <button
+            type="button"
+            className="gal-nav gal-prev"
+            onClick={() => scrollByPage(-1)}
+            disabled={!canPrev}
+            aria-label="Fotos anteriores"
+            tabIndex={canPrev ? 0 : -1}
+          >
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <motion.ul
+            className="gal-grid"
+            layout
+            ref={trackRef}
+            onScroll={updateEdges}
+          >
           <AnimatePresence mode="popLayout">
             {items.map((item, i) => (
               <motion.li
@@ -211,7 +248,7 @@ export default function Gallery() {
                     alt={item.alt}
                     width={item.width}
                     height={item.height}
-                    sizes="(max-width: 759px) 72vw, (max-width: 1039px) 33vw, 25vw"
+                    sizes="(max-width: 759px) 72vw, (max-width: 1039px) 36vw, 300px"
                     loading="lazy"
                   />
                   <span className="gal-cap">
@@ -222,7 +259,18 @@ export default function Gallery() {
               </motion.li>
             ))}
           </AnimatePresence>
-        </motion.ul>
+          </motion.ul>
+          <button
+            type="button"
+            className="gal-nav gal-next"
+            onClick={() => scrollByPage(1)}
+            disabled={!canNext}
+            aria-label="Más fotos"
+            tabIndex={canNext ? 0 : -1}
+          >
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </div>
         <p className="gal-src">
           Fotografías de la página oficial de Cerrajería Ovalle Automotriz en
           Facebook.
