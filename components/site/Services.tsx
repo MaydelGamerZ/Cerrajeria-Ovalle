@@ -64,7 +64,7 @@ const SERVICE_PHOTOS: Record<string, { src: string; alt: string }> = {
   },
 };
 
-function ServiceCard({
+function ServiceRow({
   index,
   onOpen,
 }: {
@@ -76,10 +76,7 @@ function ServiceCard({
   const photo = SERVICE_PHOTOS[service.id];
 
   return (
-    <Reveal
-      delay={(index % 4) * 0.04}
-      className={`sv-card sv-${service.id} ${photo ? "has-photo" : ""}`}
-    >
+    <Reveal as="li" delay={Math.min(index, 6) * 0.04} className="sv-row">
       <button
         type="button"
         className="sv-open"
@@ -87,23 +84,26 @@ function ServiceCard({
         aria-haspopup="dialog"
         aria-label={`${service.title}: ver detalles`}
       >
+        <span className="sv-n">{String(index + 1).padStart(2, "0")}</span>
+        <span className="sv-ic">
+          <Icon size={18} aria-hidden="true" />
+        </span>
+        <span className="sv-body">
+          <span className="sv-t">{service.title}</span>
+          <span className="sv-d">{service.tagline}</span>
+        </span>
         {photo && (
-          <span className="sv-media" aria-hidden="true">
+          <span className="sv-thumb">
             <Image
               src={photo.src}
               alt=""
               fill
-              sizes="(max-width: 559px) 100vw, (max-width: 1039px) 50vw, 33vw"
+              sizes="(max-width: 759px) 56px, 96px"
             />
           </span>
         )}
-        <span className="sv-ic">
-          <Icon size={20} aria-hidden="true" />
-        </span>
-        <span className="sv-t">{service.title}</span>
-        <span className="sv-d">{service.tagline}</span>
         <span className="sv-more">
-          Ver detalles <ArrowUpRight size={15} aria-hidden="true" />
+          <ArrowUpRight size={16} aria-hidden="true" />
         </span>
       </button>
       <a
@@ -350,15 +350,15 @@ export default function Services({
           title="Llaves, controles y sistemas de acceso para tu automóvil"
           lead="Nueve servicios para recuperar el acceso, tener una llave nueva o reparar la que ya tienes. Toca uno para ver los detalles o consúltalo directo por WhatsApp."
         />
-        <div className="sv-grid">
+        <ol className="sv-list">
           {services.map((service, index) => (
-            <ServiceCard
+            <ServiceRow
               key={service.id}
               index={index}
               onOpen={() => onOpen(service.id)}
             />
           ))}
-        </div>
+        </ol>
       </div>
       <AnimatePresence>
         {open && <ServiceDrawer serviceId={open} onClose={onClose} />}
