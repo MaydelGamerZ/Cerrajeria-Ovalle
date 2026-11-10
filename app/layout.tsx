@@ -1,5 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
+import Script from "next/script";
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/archivo/wght.css";
 import "@fontsource-variable/archivo/wdth.css";
@@ -188,12 +189,24 @@ const faqPageJsonLd = {
   })),
 };
 
+/** Google Tag Manager. Pegado tal cual desde el panel de Google del propietario. */
+const GTM_ID = "GTM-PRZMB748";
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es-MX">
       <body>
+        <Script
+          src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
         {children}
         <Analytics />
         <script
