@@ -1,5 +1,29 @@
 # Cambios
 
+## v6 — 10 de noviembre de 2026
+
+Punto de recuperación previo: rama `rediseno/automotive-precision` parte de `main` en el commit `07ed437`; tag `pre-rediseno-automotive-precision`.
+
+### Diseño — "Automotive Precision"
+- Paleta oscura por defecto (azul profundo/grafito) con el turquesa del local como único acento de acción; secciones de contenido denso usan una variante clara (`.sec-light`).
+- Tipografía: Manrope (texto) + Archivo Variable (titulares y etiquetas técnicas).
+- Densidad: separación vertical entre secciones reducida (antes hasta 9.5rem, ahora hasta 5.75rem) y bento compacto de servicios; se eliminaron los huecos verticales grandes de v5.
+- **El Hero se conserva exactamente como en v5** (foto de fachada con parallax, logo, marquesina de servicios), a pedido explícito durante la revisión de esta versión.
+- Se fusionan "Nosotros" e "Historia" en una sola sección (`Experience.tsx`).
+
+### Nueva experiencia tecnológica 3D
+- Reemplaza la llave 3D de v5 por una simulación educativa control remoto ↔ automóvil ↔ Smart Key, con 4 etapas por acción (activación, transmisión, verificación, acción ejecutada) y controles de transporte (iniciar/pausar/paso a paso/reiniciar). Ver `docs/TECHNOLOGY_3D.md`.
+- Modelo 3D original (control remoto + Smart Key + automóvil genérico) construido en código con Three.js; sin dependencias de modelos comerciales.
+- Fallback sin WebGL: esquema 2D propio (`Schematic.tsx`) con los mismos botones accesibles.
+
+### Técnico
+- `app/globals.css` reescrito; estilos del mapa movidos a `app/map.css` (sin cambios de comportamiento).
+- Dependencia nueva: `@fontsource-variable/archivo` (tipografía de titulares).
+- `components/three/models.ts`, `proceduralKey.ts` y `KeyViewer.tsx` (llave de v5) se retiran; `components/site/KeySection.tsx`, `About.tsx` e `History.tsx` se retiran (sustituidos por `TechnologyExperience.tsx` y `Experience.tsx`).
+
+### Pruebas
+- `pnpm typecheck`, `pnpm check`, `pnpm test` (23/23) y `pnpm build` pasan sin errores nuevos. Ver `docs/TEST_REPORT.md`.
+
 ## v5.2 — 4 de noviembre de 2026
 
 - Mapa: sólo la ruta más rápida, barra de resultado compacta (el mapa queda visible completo) y botón ⌖ que traza la ruta desde la ubicación cuando aún no hay una.

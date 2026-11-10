@@ -8,4 +8,6 @@ out/
 .supabase/
 supabase/.temp/
 .atl/
+.claude/
+.impeccable/
 

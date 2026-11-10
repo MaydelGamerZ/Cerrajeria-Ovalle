@@ -21,12 +21,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-} from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { EASE, Reveal, SectionHead } from "./ui";
@@ -79,55 +74,48 @@ function ServiceCard({
   const service = services[index];
   const Icon = SERVICE_ICONS[service.id] ?? KeyRound;
   const photo = SERVICE_PHOTOS[service.id];
-  const mx = useMotionValue(50);
-  const my = useMotionValue(50);
-  const glow = useMotionTemplate`radial-gradient(360px circle at ${mx}% ${my}%, rgba(6, 189, 146, 0.22), transparent 70%)`;
 
   return (
     <Reveal
-      delay={(index % 3) * 0.07}
-      className={`card ${photo ? "card-photo" : "card-plain"} card-${service.id}`}
+      delay={(index % 4) * 0.04}
+      className={`sv-card sv-${service.id} ${photo ? "has-photo" : ""}`}
     >
       <button
         type="button"
-        className="card-btn"
+        className="sv-open"
         onClick={onOpen}
         aria-haspopup="dialog"
-        onPointerMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          mx.set(((e.clientX - r.left) / r.width) * 100);
-          my.set(((e.clientY - r.top) / r.height) * 100);
-        }}
+        aria-label={`${service.title}: ver detalles`}
       >
         {photo && (
-          <span className="card-media">
+          <span className="sv-media" aria-hidden="true">
             <Image
               src={photo.src}
-              alt={photo.alt}
+              alt=""
               fill
-              sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+              sizes="(max-width: 559px) 100vw, (max-width: 1039px) 50vw, 33vw"
             />
           </span>
         )}
-        <motion.span
-          className="card-glow"
-          style={{ background: glow }}
-          aria-hidden="true"
-        />
-        <span className="card-top">
-          <span className="card-ic">
-            <Icon size={22} aria-hidden="true" />
-          </span>
-          <span className="card-n">{String(index + 1).padStart(2, "0")}</span>
+        <span className="sv-ic">
+          <Icon size={20} aria-hidden="true" />
         </span>
-        <span className="card-body">
-          <span className="card-t">{service.title}</span>
-          <span className="card-d">{service.tagline}</span>
-          <span className="card-more">
-            Ver detalles <ArrowUpRight size={16} aria-hidden="true" />
-          </span>
+        <span className="sv-t">{service.title}</span>
+        <span className="sv-d">{service.tagline}</span>
+        <span className="sv-more">
+          Ver detalles <ArrowUpRight size={15} aria-hidden="true" />
         </span>
       </button>
+      <a
+        className="sv-wa"
+        href={whatsappHref(serviceMessage(service.title))}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Consultar por WhatsApp: ${service.title}`}
+        title="Consultar por WhatsApp"
+      >
+        <MessageCircle size={18} aria-hidden="true" />
+      </a>
     </Reveal>
   );
 }
@@ -217,7 +205,7 @@ export function ServiceDrawer({
             <Icon size={22} aria-hidden="true" />
           </span>
           <span className="drawer-n">
-            Servicio {String(index + 1).padStart(2, "0")} / 09
+            Servicio {index + 1} de {services.length}
           </span>
           <button
             ref={closeRef}
@@ -231,7 +219,7 @@ export function ServiceDrawer({
         </div>
         {photo && (
           <div className="drawer-photo">
-            <Image src={photo.src} alt={photo.alt} fill sizes="480px" />
+            <Image src={photo.src} alt={photo.alt} fill sizes="500px" />
           </div>
         )}
         <h3 id="drawer-title">{service.title}</h3>
@@ -243,7 +231,7 @@ export function ServiceDrawer({
         ))}
         {service.items && (
           <>
-            <p className="label">{service.listTitle}</p>
+            <p className="drawer-list-t">{service.listTitle}</p>
             <ul className="drawer-items">
               {service.items.map((item, i) => (
                 <motion.li
@@ -353,17 +341,16 @@ export default function Services({
   return (
     <section
       id="servicios"
-      className="sec sec-services"
+      className="sec sec-light"
       aria-labelledby="sv-title"
     >
       <div className="wrap">
         <SectionHead
           id="sv-title"
-          label="Nuestros servicios"
-          title="Soluciones para las llaves y controles de tu automóvil"
-          lead="Te ayudamos a recuperar el acceso a tu vehículo, obtener una nueva llave o resolver fallas en controles y sistemas de acceso. Toca un servicio para ver los detalles."
+          title="Llaves, controles y sistemas de acceso para tu automóvil"
+          lead="Nueve servicios para recuperar el acceso, tener una llave nueva o reparar la que ya tienes. Toca uno para ver los detalles o consúltalo directo por WhatsApp."
         />
-        <div className="cards">
+        <div className="sv-grid">
           {services.map((service, index) => (
             <ServiceCard
               key={service.id}

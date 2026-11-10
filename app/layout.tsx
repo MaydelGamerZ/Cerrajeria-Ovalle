@@ -1,7 +1,10 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import "@fontsource-variable/manrope/index.css";
+import "@fontsource-variable/archivo/wght.css";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
+import "./map.css";
 import { businesses } from "@/data/businesses";
 import { faqs } from "@/data/faq";
 import {

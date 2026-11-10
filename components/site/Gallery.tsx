@@ -149,39 +149,40 @@ export default function Gallery() {
   const close = useCallback(() => setOpen(null), []);
 
   return (
-    <section id="galeria" className="sec gallery" aria-labelledby="gal-title">
+    <section id="galeria" className="sec gal" aria-labelledby="gal-title">
       <div className="wrap">
-        <SectionHead
-          id="gal-title"
-          label="Galería de trabajos reales"
-          title="Nuestro trabajo habla por nosotros"
-          lead="Fotografías de nuestro local y de trabajos entregados, publicadas en nuestra página oficial de Facebook."
-        />
-        <fieldset className="gal-filters">
-          <legend className="sr-only">Filtrar fotografías</legend>
-          <LayoutGroup id="gal-filter">
-            {[{ id: "todo" as const, label: "Todo" }, ...filters].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={filter === f.id}
-                onClick={() => {
-                  setFilter(f.id);
-                  setOpen(null);
-                }}
-              >
-                {filter === f.id && (
-                  <motion.span
-                    layoutId="gal-pill"
-                    className="gal-pill"
-                    transition={{ duration: 0.45, ease: EASE }}
-                  />
-                )}
-                <span className="gal-f-t">{f.label}</span>
-              </button>
-            ))}
-          </LayoutGroup>
-        </fieldset>
+        <div className="gal-top">
+          <SectionHead
+            id="gal-title"
+            title="Trabajos reales, hechos en nuestro local"
+            lead="Llaves, controles y equipos de programación, fotografiados en Cerrajería Ovalle."
+          />
+          <fieldset className="gal-filters">
+            <legend className="sr-only">Filtrar fotografías</legend>
+            <LayoutGroup id="gal-filter">
+              {[{ id: "todo" as const, label: "Todo" }, ...filters].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={filter === f.id}
+                  onClick={() => {
+                    setFilter(f.id);
+                    setOpen(null);
+                  }}
+                >
+                  {filter === f.id && (
+                    <motion.span
+                      layoutId="gal-pill"
+                      className="gal-pill"
+                      transition={{ duration: 0.4, ease: EASE }}
+                    />
+                  )}
+                  <span className="gal-f-t">{f.label}</span>
+                </button>
+              ))}
+            </LayoutGroup>
+          </fieldset>
+        </div>
 
         <motion.ul className="gal-grid" layout>
           <AnimatePresence mode="popLayout">
@@ -190,19 +191,12 @@ export default function Gallery() {
                 key={item.id}
                 layout
                 className={`gal-item ${item.height > item.width * 1.2 ? "is-tall" : ""}`}
-                initial={{
-                  opacity: 0,
-                  clipPath: "inset(18% 0% 0% 0% round 22px)",
-                }}
-                whileInView={{
-                  opacity: 1,
-                  clipPath: "inset(0% 0% 0% 0% round 22px)",
-                }}
-                viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-                exit={{ opacity: 0, scale: 0.94 }}
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
                 transition={{
-                  duration: 0.8,
-                  delay: (i % 3) * 0.06,
+                  duration: 0.4,
+                  delay: Math.min(i, 6) * 0.03,
                   ease: EASE,
                 }}
               >
@@ -217,7 +211,7 @@ export default function Gallery() {
                     alt={item.alt}
                     width={item.width}
                     height={item.height}
-                    sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw"
+                    sizes="(max-width: 759px) 72vw, (max-width: 1039px) 33vw, 25vw"
                     loading="lazy"
                   />
                   <span className="gal-cap">
@@ -230,7 +224,8 @@ export default function Gallery() {
           </AnimatePresence>
         </motion.ul>
         <p className="gal-src">
-          Fuente: página oficial de Cerrajería Ovalle Automotriz en Facebook.
+          Fotografías de la página oficial de Cerrajería Ovalle Automotriz en
+          Facebook.
         </p>
       </div>
       <AnimatePresence>

@@ -51,7 +51,8 @@ Las fotos de Facebook se obtuvieron a ~800–1200 px de lado mayor, suficiente p
 
 | Modelo | Origen | Estado |
 |---|---|---|
-| Llave tipo navaja procedural | Generada en código (`components/three/proceduralKey.ts`) a partir de fotos de referencia (frente y reverso) enviadas por el propietario | Ilustrativa, sin marca |
+| Control remoto, Smart Key y automóvil genérico (v6) | Generados en código (`components/three/RemoteControllerModel.ts`, `VehicleModel.ts`) | Ilustrativos, sin marca; ver `docs/TECHNOLOGY_3D.md` |
+| Llave tipo navaja procedural (v5, retirada) | `components/three/proceduralKey.ts` (eliminado en v6) | Histórico |
 
 ## Pendientes
 

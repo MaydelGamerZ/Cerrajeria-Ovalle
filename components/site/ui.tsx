@@ -1,16 +1,9 @@
 "use client";
 
 import { type OpenStatus, getOpenStatus } from "@/lib/openStatus";
-import {
-  animate,
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from "motion/react";
+import { motion } from "motion/react";
 import Image from "next/image";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 export { phoneHref } from "@/lib/contact";
 
@@ -27,23 +20,15 @@ export function useOpenStatus() {
   return status;
 }
 
-export function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const update = () => setMatches(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, [query]);
-  return matches;
-}
-
-/** Fades and lifts its children the first time they scroll into view. */
+/**
+ * Aparición discreta al entrar en pantalla: sólo opacidad y un desplazamiento
+ * corto. El contenido siempre existe en el DOM y nunca queda oculto si el
+ * visitante llega por un enlace interno (margen amplio en el viewport).
+ */
 export function Reveal({
   children,
   delay = 0,
-  y = 28,
+  y = 14,
   className,
   as = "div",
 }: {
@@ -59,81 +44,37 @@ export function Reveal({
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.9, delay, ease: EASE }}
+      viewport={{ once: true, margin: "0px 0px 8% 0px" }}
+      transition={{ duration: 0.55, delay, ease: EASE }}
     >
       {children}
     </Tag>
   );
 }
 
-/** Heading whose words slide up from a mask one after another. */
-export function Words({
-  text,
-  className,
-  delay = 0,
-  as = "h2",
+/** Título de sección con lead opcional. Sin etiquetas decorativas. */
+export function SectionHead({
   id,
+  title,
+  lead,
 }: {
-  text: string;
-  className?: string;
-  delay?: number;
-  as?: "h1" | "h2" | "h3";
-  id?: string;
+  id: string;
+  title: string;
+  lead?: ReactNode;
 }) {
-  const Tag = motion[as];
-  const words = text.split(" ");
   return (
-    <Tag
-      id={id}
-      className={className}
-      aria-label={text}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ staggerChildren: 0.055, delayChildren: delay }}
-    >
-      {words.map((word, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: static words can repeat; order never changes.
-        <span className="w-mask" aria-hidden="true" key={`${word}-${index}`}>
-          <motion.span
-            className="w-word"
-            variants={{
-              hidden: { y: "110%", rotate: 3 },
-              show: { y: "0%", rotate: 0 },
-            }}
-            transition={{ duration: 0.85, ease: EASE }}
-          >
-            {index < words.length - 1 ? `${word} ` : word}
-          </motion.span>
-        </span>
-      ))}
-    </Tag>
+    <div className="head">
+      <Reveal>
+        <h2 id={id} className="h2">
+          {title}
+        </h2>
+        {lead && <p className="lead">{lead}</p>}
+      </Reveal>
+    </div>
   );
 }
 
-export function CountUp({
-  to,
-  suffix = "",
-  duration = 1.8,
-}: {
-  to: number;
-  suffix?: string;
-  duration?: number;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
-  const reduce = useReducedMotion();
-  const value = useMotionValue(reduce ? to : 0);
-  const rounded = useTransform(value, (v) => `${Math.round(v)}${suffix}`);
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const controls = animate(value, to, { duration, ease: EASE });
-    return () => controls.stop();
-  }, [inView, reduce, to, duration, value]);
-  return <motion.span ref={ref}>{rounded}</motion.span>;
-}
-
+/** Franja de texto en bucle horizontal (usada por el Hero original). */
 export function Marquee({
   items,
   reverse = false,
@@ -164,44 +105,11 @@ export function Marquee({
   );
 }
 
-/** Section heading block: eyebrow label + animated title + optional lead. */
-export function SectionHead({
-  id,
-  label,
-  title,
-  lead,
-  center = false,
-  light = false,
-}: {
-  id: string;
-  label: string;
-  title: string;
-  lead?: ReactNode;
-  center?: boolean;
-  light?: boolean;
-}) {
-  return (
-    <div
-      className={`head ${center ? "head-center" : ""} ${light ? "head-light" : ""}`}
-    >
-      <Reveal>
-        <p className="label">{label}</p>
-      </Reveal>
-      <Words id={id} className="h2" text={title} />
-      {lead && (
-        <Reveal delay={0.1}>
-          <p className="lead">{lead}</p>
-        </Reveal>
-      )}
-    </div>
-  );
-}
-
-/** The original Cerrajería Ovalle Automotriz logo (never redrawn). */
+/** Logotipo original de Cerrajería Ovalle Automotriz (nunca se redibuja). */
 export function Logo({
   className,
   priority = false,
-  sizes = "180px",
+  sizes = "120px",
 }: {
   className?: string;
   priority?: boolean;
