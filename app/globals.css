@@ -1122,7 +1122,6 @@ fieldset {
   padding: 0.75rem 0.85rem;
   border-radius: var(--r-sm);
   background: var(--paper-2);
-  border-left: 3px solid var(--counter);
   font-size: 0.88rem;
   color: var(--text-muted);
 }
@@ -1193,8 +1192,9 @@ fieldset {
 .wa-preview {
   font-size: 0.9rem;
   color: var(--text-muted);
-  padding-left: 0.75rem;
-  border-left: 3px solid var(--turq);
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-sm);
+  background: var(--paper-2);
   overflow-wrap: anywhere;
 }
 .wa-small {
@@ -2384,7 +2384,6 @@ fieldset {
   padding: 0.75rem 0.9rem;
   border-radius: var(--r-sm);
   background: var(--paper-2);
-  border-left: 3px solid var(--turq);
 }
 .rq-preview-k {
   font-size: 0.76rem;
