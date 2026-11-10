@@ -18,13 +18,12 @@ Todo se envuelve en `<MotionConfig reducedMotion="user">` y el CSS desactiva ani
 | Progreso | Barra superior con `useScroll` + `useSpring`. |
 | Header | Transparente sobre el hero, vidrio azul al desplazarse, se oculta al bajar y reaparece al subir; punto animado (`layoutId`) en la sección activa. |
 | Menú móvil | Revelado circular con `clip-path` y enlaces escalonados. |
-| Hero | Foto real con parallax y zoom ligado al scroll; velo que oscurece al salir; logo con desenfoque de entrada y brillo; título palabra por palabra desde máscara; botones escalonados; marquesina de servicios. |
-| Llave 3D | **Sección fijada** (sticky, 340 vh en escritorio): al avanzar el scroll se recorren los cuatro botones de la llave (*scroll storytelling*) hasta que el visitante elige uno. Tarjeta informativa con transición de desenfoque. |
-| Servicios | Tarjetas bento con aparición, foco de luz que sigue el cursor, zoom de foto e ícono que gira; panel lateral con lista escalonada. |
-| Nosotros | Contadores animados y dos fotos con parallax a distinta velocidad. |
-| Galería | Revelado por máscara (`clip-path`), filtros con píldora animada, reacomodo con `layout`, visor con transición y gestos de deslizamiento. |
-| Historia | Línea vertical que se llena con el scroll, año que avanza de 1967 al año actual, puntos con resorte, fotos reveladas con máscara horizontal. |
-| Solicitar | Pasos que se marcan conforme se llena el formulario; línea que crece. |
+| Hero | **Sin cambios respecto a v5**: foto real con parallax y zoom ligado al scroll; velo que oscurece al salir; logo con desenfoque de entrada y brillo; título palabra por palabra desde máscara; botones escalonados; marquesina de servicios. |
+| Tecnología 3D | Ver `docs/TECHNOLOGY_3D.md`: simulación educativa con su propia coreografía basada en tiempo (no en scroll), transporte manual (iniciar/pausar/paso/reiniciar). |
+| Servicios | Tarjetas compactas con foto en 3 de 9 servicios, aparición escalonada y botón de WhatsApp independiente por tarjeta. |
+| Experiencia | Fusiona estadística, fotos con parallax discreto y línea de tiempo en una sola sección densa (sin la altura extra de la v5 dividida en dos secciones). |
+| Galería | Revelado por fundido, filtros con píldora animada, reacomodo con `layout`, visor con transición y gestos de deslizamiento. |
+| Solicitar | Pasos que se marcan conforme se completa el formulario. |
 | FAQ | Acordeón con transición de altura y giro del ícono. |
 | Cierre | Título palabra por palabra y tarjetas de contacto elevadas al pasar el cursor. |
 
@@ -34,7 +33,11 @@ Todo se envuelve en `<MotionConfig reducedMotion="user">` y el CSS desactiva ani
 - Sólo se animan `transform`, `opacity`, `filter` y `clip-path`.
 - En móvil la sección de la llave no se fija y no hay parallax de cursor.
 
-## Modelos 3D
+## Modelos 3D (v6)
+
+La llave tipo navaja procedural de v5 fue reemplazada por la experiencia tecnológica de `components/three/` (control remoto + automóvil + simulación educativa). Ver `docs/TECHNOLOGY_3D.md` para la arquitectura completa, las dos modalidades (control remoto / Smart Key) y las decisiones de rendimiento. Lo que sigue documenta el sistema anterior, mantenido aquí como referencia histórica del enfoque de modelos 3D del proyecto.
+
+### Registro histórico (v5)
 
 `components/three/`:
 

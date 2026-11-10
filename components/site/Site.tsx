@@ -2,17 +2,16 @@
 
 import { MotionConfig } from "motion/react";
 import { useCallback, useState } from "react";
-import About from "./About";
+import Experience from "./Experience";
 import Faq from "./Faq";
 import { Closing, Footer, MobileBar, ScrollBar } from "./Footer";
 import Gallery from "./Gallery";
 import Header from "./Header";
 import Hero from "./Hero";
-import History from "./History";
-import KeySection from "./KeySection";
 import Location from "./Location";
 import Request from "./Request";
 import Services from "./Services";
+import TechnologyExperience from "./TechnologyExperience";
 
 export default function Site() {
   const [service, setService] = useState<string | null>(null);
@@ -27,11 +26,10 @@ export default function Site() {
       <Header />
       <main id="contenido">
         <Hero />
-        <KeySection onOpenService={setService} />
         <Services open={service} onOpen={setService} onClose={close} />
-        <About />
+        <TechnologyExperience onOpenService={setService} />
+        <Experience />
         <Gallery />
-        <History />
         <Request />
         <Location />
         <Faq />

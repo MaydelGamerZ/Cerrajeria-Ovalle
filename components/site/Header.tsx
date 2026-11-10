@@ -11,8 +11,8 @@ const business = businesses[0];
 
 export const NAV = [
   ["Servicios", "servicios"],
-  ["Nosotros", "nosotros"],
-  ["Historia", "historia"],
+  ["Tecnología", "tecnologia"],
+  ["Experiencia", "experiencia"],
   ["Galería", "galeria"],
   ["Ubicación", "ubicacion"],
   ["Preguntas", "preguntas"],
@@ -25,6 +25,7 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -34,10 +35,9 @@ export default function Header() {
       ticking = true;
       requestAnimationFrame(() => {
         const y = window.scrollY;
-        setScrolled(y > 24);
-        // Hide while scrolling down on long pages; show when going up.
-        setHidden(y > 640 && y > lastY + 4);
-        if (y < lastY - 4 || y < 640) setHidden(false);
+        setScrolled(y > 16);
+        if (y > 520 && y > lastY + 6) setHidden(true);
+        else if (y < lastY - 6 || y <= 520) setHidden(false);
         lastY = y;
         ticking = false;
       });
@@ -63,31 +63,54 @@ export default function Header() {
     return () => observer.disconnect();
   }, []);
 
+  // Menú móvil: bloquea el scroll de la página, cierra con Escape y mantiene
+  // el foco dentro del menú mientras está abierto.
   useEffect(() => {
     document.documentElement.classList.toggle("lock", open);
     if (!open) return;
+    menuRef.current?.querySelector<HTMLElement>("a")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
         burgerRef.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = [
+        burgerRef.current,
+        ...(menuRef.current?.querySelectorAll<HTMLElement>("a[href]") ?? []),
+      ].filter(Boolean) as HTMLElement[];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.classList.remove("lock");
+    };
   }, [open]);
 
   return (
     <>
       <header
-        className={`hd ${scrolled ? "is-scrolled" : ""} ${hidden && !open ? "is-hidden" : ""}`}
+        className={`hd ${scrolled || open ? "is-scrolled" : ""} ${hidden && !open ? "is-hidden" : ""}`}
       >
         <div className="hd-in">
+          {/* biome-ignore lint/a11y/useValidAnchor: in-page jump link to #inicio; onClick only closes the mobile menu. */}
           <a
             href="#inicio"
             className="hd-logo"
             aria-label="Cerrajería Ovalle Automotriz, ir al inicio"
+            onClick={() => setOpen(false)}
           >
-            <Logo priority sizes="(max-width: 700px) 120px, 150px" />
+            <Logo priority sizes="80px" />
           </a>
           <nav className="hd-nav" aria-label="Principal">
             {NAV.map(([label, id]) => (
@@ -102,7 +125,7 @@ export default function Header() {
                   <motion.span
                     layoutId="nav-dot"
                     className="hd-dot"
-                    transition={{ duration: 0.5, ease: EASE }}
+                    transition={{ duration: 0.4, ease: EASE }}
                   />
                 )}
               </a>
@@ -125,7 +148,7 @@ export default function Header() {
               className="btn btn-primary btn-sm hd-cta"
             >
               <MessageCircle size={16} aria-hidden="true" />
-              Contacto
+              WhatsApp
             </a>
             <button
               ref={burgerRef}
@@ -145,41 +168,23 @@ export default function Header() {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={menuRef}
             id="menu"
             className="menu"
-            initial={{ clipPath: "circle(0% at 100% 0%)" }}
-            animate={{ clipPath: "circle(150% at 100% 0%)" }}
-            exit={{ clipPath: "circle(0% at 100% 0%)" }}
-            transition={{ duration: 0.6, ease: EASE }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25, ease: EASE }}
           >
             <nav aria-label="Menú móvil">
-              {NAV.map(([label, id], index) => (
-                <motion.a
-                  key={id}
-                  href={`#${id}`}
-                  onClick={() => setOpen(false)}
-                  initial={{ y: 24, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{
-                    delay: 0.15 + index * 0.05,
-                    duration: 0.5,
-                    ease: EASE,
-                  }}
-                >
-                  <span className="menu-n">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
+              {NAV.map(([label, id]) => (
+                <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
                   {label}
-                  <ArrowRight size={22} aria-hidden="true" />
-                </motion.a>
+                  <ArrowRight size={20} aria-hidden="true" />
+                </a>
               ))}
             </nav>
-            <motion.div
-              className="menu-foot"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-            >
+            <div className="menu-foot">
               <a
                 href={whatsappHref(DEFAULT_WA_MESSAGE)}
                 target="_blank"
@@ -197,7 +202,7 @@ export default function Header() {
                   <Phone size={18} aria-hidden="true" /> {phone}
                 </a>
               ))}
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

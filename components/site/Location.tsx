@@ -37,21 +37,19 @@ export default function Location() {
       <div className="wrap">
         <SectionHead
           id="loc-title"
-          label="Ubicación y contacto"
-          title="Visítanos en Mazatlán, Sinaloa"
-          lead="Traza la ruta real por las calles desde tu ubicación o desde cualquier dirección de Mazatlán."
-          light
+          title="Visítanos en Av. Francisco Solís, Mazatlán"
+          lead="Traza la ruta por calles reales desde tu ubicación o desde cualquier dirección de Mazatlán."
         />
       </div>
       <div className="wrap loc-grid">
-        <Reveal className="loc-map" y={30}>
+        <Reveal className="loc-map" y={10}>
           <LiveMap
             shop={business.coordinates}
             name="Cerrajería Ovalle Automotriz"
             address={business.address}
           />
         </Reveal>
-        <Reveal className="loc-panel" y={40} delay={0.1}>
+        <Reveal className="loc-panel" y={10} delay={0.05}>
           <div className="loc-row">
             <MapPin size={20} aria-hidden="true" />
             <div>

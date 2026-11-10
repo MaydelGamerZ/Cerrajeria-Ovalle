@@ -4,26 +4,30 @@ import { faqs } from "@/data/faq";
 import { Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { EASE, Reveal, SectionHead } from "./ui";
+import { EASE, SectionHead } from "./ui";
 
 export default function Faq() {
   const [open, setOpen] = useState<number>(0);
   return (
-    <section id="preguntas" className="sec faq" aria-labelledby="faq-title">
+    <section
+      id="preguntas"
+      className="sec sec-light"
+      aria-labelledby="faq-title"
+    >
       <div className="wrap faq-in">
-        <SectionHead
-          id="faq-title"
-          label="Preguntas frecuentes"
-          title="Resolvemos tus dudas"
-          center
-        />
+        <div>
+          <SectionHead
+            id="faq-title"
+            title="Preguntas frecuentes sobre llaves y controles"
+            lead="Si no encuentras tu caso, escríbenos con la marca, modelo y año de tu automóvil."
+          />
+        </div>
         <div className="faq-list">
           {faqs.map((faq, i) => {
             const isOpen = open === i;
             return (
-              <Reveal
+              <div
                 key={faq.question}
-                delay={Math.min(i, 5) * 0.03}
                 className={`faq-item ${isOpen ? "is-open" : ""}`}
               >
                 <h3>
@@ -34,16 +38,13 @@ export default function Faq() {
                     id={`faq-q-${i}`}
                     onClick={() => setOpen(isOpen ? -1 : i)}
                   >
-                    <span className="faq-n">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="faq-q">{faq.question}</span>
+                    <span>{faq.question}</span>
                     <motion.span
                       className="faq-ic"
-                      animate={{ rotate: isOpen ? 135 : 0 }}
-                      transition={{ duration: 0.4, ease: EASE }}
+                      animate={{ rotate: isOpen ? 45 : 0 }}
+                      transition={{ duration: 0.25, ease: EASE }}
                     >
-                      <Plus size={18} aria-hidden="true" />
+                      <Plus size={16} aria-hidden="true" />
                     </motion.span>
                   </button>
                 </h3>
@@ -56,13 +57,13 @@ export default function Faq() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.45, ease: EASE }}
+                      transition={{ duration: 0.3, ease: EASE }}
                     >
                       <p>{faq.answer}</p>
                     </motion.section>
                   )}
                 </AnimatePresence>
-              </Reveal>
+              </div>
             );
           })}
         </div>

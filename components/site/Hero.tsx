@@ -157,7 +157,7 @@ export default function Hero() {
         </p>
       </motion.aside>
 
-      <a href="#llave" className="hero-scroll" aria-label="Seguir bajando">
+      <a href="#servicios" className="hero-scroll" aria-label="Seguir bajando">
         <ArrowDown size={18} aria-hidden="true" />
       </a>
 
